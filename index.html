@@ -179,6 +179,7 @@
           <div class="row">
             <h1 class="text-xl font-bold" style="margin:0;letter-spacing:-0.01em">香港升中備戰 · 每日 20 分鐘小基地</h1>
             <span id="hdr-rank-badge" class="badge tint-primary" style="color:var(--primary)">Lv.1 小六挑戰者</span>
+            <span id="hdr-cloud-badge" class="badge" style="background:var(--secondary);color:var(--muted-foreground)">⚪ 待連接雲端 AI</span>
           </div>
           <p class="text-sm muted" style="margin:4px 0 0">中・英・數・常識 34 題 ＋ 雙向互動面試 ＋ 30 分鐘作文 ＋ 現金與打機獎勵銀行</p>
         </div>
@@ -619,7 +620,9 @@
         writingDrafts: {},
         writingDone: {},
         writingChecks: {},
+        writingGrades: {},
         writingTimerMins: 30,
+        updatedAt: 0,
         gameLog: [], // gaming minutes ledger
         cashLog: [], // cash points ledger (120 pts = HK$50)
         cashRedeemedCount: 0,
@@ -658,6 +661,8 @@
           writingDrafts: p.writingDrafts || {},
           writingDone: p.writingDone || {},
           writingChecks: p.writingChecks || {},
+          writingGrades: p.writingGrades || {},
+          updatedAt: Number(p.updatedAt) || 0,
           unlockedBadges: p.unlockedBadges || {}
         };
       } catch (e) { return def; }
@@ -686,8 +691,146 @@
     let recognition = null;
     let isListening = false;
 
+    const CLOUD_CFG_KEY = 'hk_s1_cloud_cfg_v1';
+    function loadCloudCfg() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (raw) {
+          const c = JSON.parse(raw);
+          return {
+            apiUrl: String(c.apiUrl || '').trim().replace(/\/$/, ''),
+            familyId: String(c.familyId || 'myhome-s1').trim(),
+            syncToken: String(c.syncToken || '').trim(),
+            autoSync: c.autoSync !== false
+          };
+        }
+      } catch (e) {}
+      return { apiUrl: '', familyId: 'myhome-s1', syncToken: '', autoSync: true };
+    }
+    let cloudCfg = loadCloudCfg();
+    let cloudStatus = (cloudCfg.apiUrl && cloudCfg.syncToken) ? 'idle' : 'off';
+    let syncDebounce = null;
+    let isApplyingCloud = false;
+    let intAiThinking = false;
+    let writingGrading = false;
+    let pendingParentScore = null;
+
+    function saveCloudCfg() {
+      try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch (e) {}
+    }
+
+    function isCloudReady() {
+      return !!(cloudCfg.apiUrl && cloudCfg.syncToken);
+    }
+
+    function setCloudStatus(st) {
+      cloudStatus = st;
+      const el = document.getElementById('hdr-cloud-badge');
+      if (!el) return;
+      if (st === 'online') {
+        el.textContent = '🟢 真 AI ＋ 雲端同步';
+        el.className = 'badge tint-success';
+        el.style.color = 'var(--success)';
+      } else if (st === 'syncing') {
+        el.textContent = '🟡 雲端同步中...';
+        el.className = 'badge tint-warning';
+        el.style.color = 'var(--warning)';
+      } else if (st === 'error') {
+        el.textContent = '🔴 雲端連線失敗';
+        el.className = 'badge tint-error';
+        el.style.color = 'var(--error)';
+      } else if (st === 'idle') {
+        el.textContent = '🔵 已設定雲端（待同步）';
+        el.className = 'badge tint-primary';
+        el.style.color = 'var(--primary)';
+      } else {
+        el.textContent = '⚪ 待連接雲端 AI';
+        el.className = 'badge';
+        el.style.background = 'var(--secondary)';
+        el.style.color = 'var(--muted-foreground)';
+      }
+    }
+
+    async function cloudFetch(path, options = {}) {
+      if (!isCloudReady()) throw new Error('尚未設定雲端後端 API 網址或同步密碼');
+      const headers = {
+        'Content-Type': 'application/json',
+        'x-sync-token': cloudCfg.syncToken,
+        ...(options.headers || {})
+      };
+      const res = await fetch(cloudCfg.apiUrl + path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || ('HTTP ' + res.status));
+      }
+      return data;
+    }
+
+    async function pushCloudState(silent = true) {
+      if (!isCloudReady()) return false;
+      try {
+        setCloudStatus('syncing');
+        const safeState = { ...state, updatedAt: state.updatedAt || Date.now() };
+        delete safeState.parentPin; // Keep Parent PIN device-local so kid can't see/reset across devices blindly
+        await cloudFetch('/api/state', {
+          method: 'PUT',
+          body: JSON.stringify({ familyId: cloudCfg.familyId || 'myhome-s1', state: safeState })
+        });
+        setCloudStatus('online');
+        if (!silent) showToast('✅ 已推送最新進度上雲端！');
+        return true;
+      } catch (e) {
+        setCloudStatus('error');
+        if (!silent) showToast('推送失敗：' + e.message);
+        return false;
+      }
+    }
+
+    async function pullCloudState(forceOverwrite = false, silent = true) {
+      if (!isCloudReady()) return false;
+      try {
+        setCloudStatus('syncing');
+        const res = await cloudFetch('/api/state?familyId=' + encodeURIComponent(cloudCfg.familyId || 'myhome-s1'));
+        if (res.exists && res.data) {
+          const remoteTs = Number(res.updatedAt || res.data.updatedAt || 0);
+          const localTs = Number(state.updatedAt || 0);
+          if (forceOverwrite || remoteTs > localTs) {
+            isApplyingCloud = true;
+            const localPin = state.parentPin;
+            state = { ...defaultState(), ...res.data, parentPin: localPin, updatedAt: remoteTs };
+            dailyRemain = state.dailyTimerMins * 60;
+            writingRemain = state.writingTimerMins * 60;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            isApplyingCloud = false;
+            updateHeader();
+            switchTab(state.activeTab || 'daily');
+            if (!silent) showToast('☁️ 已從雲端同步最新進度與餘額！');
+          } else if (!silent) {
+            showToast('目前裝置已經係最新進度！');
+          }
+        } else if (!silent) {
+          await pushCloudState(true);
+          showToast('雲端未有紀錄，已自動將目前進度上傳建立家庭檔案！');
+        }
+        setCloudStatus('online');
+        return true;
+      } catch (e) {
+        setCloudStatus('error');
+        if (!silent) showToast('同步失敗：' + e.message);
+        return false;
+      }
+    }
+
+    function scheduleAutoSync() {
+      if (!isCloudReady() || !cloudCfg.autoSync || isApplyingCloud) return;
+      if (syncDebounce) clearTimeout(syncDebounce);
+      syncDebounce = setTimeout(() => { pushCloudState(true); }, 1800);
+    }
+
     function saveState() {
+      if (!isApplyingCloud) state.updatedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      scheduleAutoSync();
     }
 
     function escapeHtml(str) {
@@ -935,6 +1078,7 @@
       }
 
       document.getElementById('sound-toggle-btn').textContent = state.soundOn ? '🔊 音效開' : '🔇 靜音';
+      setCloudStatus(cloudStatus);
 
       document.getElementById('front-rules-strip').innerHTML = `
         <div class="card-soft tint-error" style="padding:8px 10px;border:1px solid color-mix(in srgb,var(--error) 35%,transparent)">
@@ -1583,11 +1727,11 @@
             <!-- Interactive Two-Way Chat -->
             <div class="space-y-2">
               <div class="between text-xs muted">
-                <span>💬 AI 考官雙向互動對話（根據你講嘅內容即時貼題追問＋回饋）</span>
+                <span>💬 AI 考官雙向互動對話 ${isCloudReady() ? '<span class="badge tint-success" style="color:var(--success);margin-left:4px">🟢 真 AI 聯網中</span>' : '<span class="badge" style="background:var(--secondary);margin-left:4px">智慧本地模式</span>'}</span>
                 <button id="int-reset-chat" class="btn btn-sm" style="padding:3px 8px;min-height:26px;font-size:12px">重開對話</button>
               </div>
               <div id="int-chat-box" class="chat-box">
-                ${chat.map(m => `<div class="bubble ${m.role === 'ai' ? 'bubble-ai' : 'bubble-kid'}">${m.role === 'ai' ? '<strong>👨‍🏫 考官：</strong>\n' : ''}${escapeHtml(m.text)}</div>`).join('')}
+                ${chat.map(m => `<div class="bubble ${m.role === 'ai' ? 'bubble-ai' : 'bubble-kid'}">${m.role === 'ai' ? '<strong>👨‍🏫 考官：</strong>\n' : ''}${escapeHtml(m.text)}</div>`).join('')}${intAiThinking ? '<div class="bubble bubble-ai muted"><strong>👨‍🏫 考官：</strong> 正在聆聽同思考追問...</div>' : ''}
               </div>
               <div class="row" style="align-items:stretch">
                 <textarea id="int-reply-input" class="field" rows="2" style="flex:1;min-width:180px;resize:none" placeholder="${item.lang === 'English' ? 'Type your answer in English or press mic...' : '輸入你嘅回答，或者撳右邊咪高峰直接講粵語...'}"></textarea>
@@ -1646,13 +1790,39 @@
         saveState(); renderInterview();
       };
 
-      const sendReply = () => {
+      const sendReply = async () => {
+        if (intAiThinking) return;
         const inp = document.getElementById('int-reply-input');
         const txt = inp.value.trim();
         if (!txt) return;
         state.intChats[item.id].push({ role: 'kid', text: txt });
         const kidTurns = state.intChats[item.id].filter(m => m.role === 'kid').length;
-        const reply = generateSmartExaminerReply(item, txt, kidTurns);
+        let reply = '';
+        if (isCloudReady()) {
+          intAiThinking = true;
+          renderInterview();
+          try {
+            const res = await cloudFetch('/api/interview', {
+              method: 'POST',
+              body: JSON.stringify({
+                topicTitle: item.title,
+                prompt: item.prompt,
+                lang: item.lang,
+                history: state.intChats[item.id].slice(-10)
+              })
+            });
+            reply = String(res.reply || '').trim();
+            setCloudStatus('online');
+          } catch (e) {
+            setCloudStatus('error');
+            showToast('真 AI 暫時連唔到，改用本地考官接住傾：' + e.message);
+            reply = generateSmartExaminerReply(item, txt, kidTurns);
+          } finally {
+            intAiThinking = false;
+          }
+        } else {
+          reply = generateSmartExaminerReply(item, txt, kidTurns);
+        }
         state.intChats[item.id].push({ role: 'ai', text: reply });
         playTone('ping');
         saveState();
@@ -1776,6 +1946,44 @@
               <div class="progress-track"><div id="w-count-bar" class="progress-fill" style="width:${pct}%;background-color:${cnt >= item.targetMin ? 'var(--success)' : 'var(--primary)'}"></div></div>
               <textarea id="w-draft" class="field" rows="9" placeholder="${item.lang === 'chi' ? '俾自己 30 分鐘慢慢構思、寫好每一段！' : 'Take 30 minutes to plan and write clearly in paragraphs!'}"></textarea>
             </div>
+            <!-- Real AI Essay Grading -->
+            <div class="card-soft space-y-3" style="border:1px solid var(--primary)">
+              <div class="between">
+                <div>
+                  <div class="text-sm font-bold" style="color:var(--primary)">✨ AI 老師即時批改作文（0–100 分）</div>
+                  <div class="text-xs muted">${isCloudReady() ? '已連接真 AI 後端：按內容、文法、結構、詞彙逐項評分！' : '請家長先喺「🔒 家長專區」連接 Cloudflare AI 後端即可啟用'}</div>
+                </div>
+                <button id="w-ai-grade-btn" class="btn btn-primary btn-sm" ${writingGrading ? 'disabled' : ''}>${writingGrading ? 'AI 批改中...' : '✨ 交俾 AI 評分'}</button>
+              </div>
+              ${(() => {
+                const g = state.writingGrades && state.writingGrades[item.id];
+                if (!g) return '';
+                const b = g.breakdown || {};
+                const scoreColor = g.totalScore > 95 ? 'var(--warning)' : g.totalScore >= 80 ? 'var(--success)' : 'var(--error)';
+                return `
+                  <div class="card space-y-3" style="padding:14px">
+                    <div class="between">
+                      <div class="row">
+                        <span class="text-2xl font-bold tabular" style="color:${scoreColor}">${g.totalScore} 分</span>
+                        <span class="badge ${g.totalScore === 100 ? 'tint-warning' : g.totalScore >= 80 ? 'tint-success' : 'tint-error'}" style="color:${scoreColor}">${g.totalScore === 100 ? '滿分雙倍打機時間！' : g.totalScore > 95 ? '優異獎勵！' : g.totalScore >= 80 ? '合格有獎！' : '低過 80 分要加油'}</span>
+                      </div>
+                      <button id="w-send-score-btn" class="btn btn-sm">送去家長專區結算 →</button>
+                    </div>
+                    <div class="stat-grid">
+                      <div class="card-soft" style="padding:6px;text-align:center"><div class="text-xs muted">內容切題</div><div class="text-sm font-bold tabular">${b.content ?? '-'} / 35</div></div>
+                      <div class="card-soft" style="padding:6px;text-align:center"><div class="text-xs muted">表達文法</div><div class="text-sm font-bold tabular">${b.language ?? '-'} / 30</div></div>
+                      <div class="card-soft" style="padding:6px;text-align:center"><div class="text-xs muted">結構分段</div><div class="text-sm font-bold tabular">${b.structure ?? '-'} / 20</div></div>
+                      <div class="card-soft" style="padding:6px;text-align:center"><div class="text-xs muted">詞彙標點</div><div class="text-sm font-bold tabular">${b.mechanics ?? '-'} / 15</div></div>
+                    </div>
+                    ${g.overallComment ? `<p class="text-sm" style="margin:0;line-height:1.55"><strong>總評：</strong>${escapeHtml(g.overallComment)}</p>` : ''}
+                    ${(g.strengths && g.strengths.length) ? `<div class="text-xs" style="line-height:1.55"><strong>👍 優點：</strong>${g.strengths.map(escapeHtml).join('；')}</div>` : ''}
+                    ${(g.improvements && g.improvements.length) ? `<div class="text-xs" style="line-height:1.55"><strong>🛠 改善建議：</strong><ul style="margin:4px 0 0;padding-left:18px">${g.improvements.map(x => '<li>' + escapeHtml(x) + '</li>').join('')}</ul></div>` : ''}
+                    ${g.sampleRewrite ? `<div class="card-soft tint-primary text-xs" style="line-height:1.55"><strong>✍️ 示範改寫句：</strong>${escapeHtml(g.sampleRewrite)}</div>` : ''}
+                  </div>
+                `;
+              })()}
+            </div>
+
             <div class="space-y-2">
               <div class="text-xs font-bold">自我檢查清單</div>
               <div class="grid-2" style="gap:8px">
@@ -1853,6 +2061,47 @@
       document.getElementById('w-tog-out').onclick = () => { showWritingOutline = !showWritingOutline; renderWriting(); };
       document.getElementById('w-tog-exp').onclick = () => { showWritingExpr = !showWritingExpr; renderWriting(); };
       document.getElementById('w-tog-mod').onclick = () => { showWritingModel = !showWritingModel; renderWriting(); };
+      const gradeBtn = document.getElementById('w-ai-grade-btn');
+      if (gradeBtn) {
+        gradeBtn.onclick = async () => {
+          const essayText = draftEl.value.trim();
+          if (!isCloudReady()) { showToast('請家長先喺「🔒 家長專區」填好雲端 API 網址與同步密碼'); return; }
+          if (countLen(essayText, item.lang) < 15) { showToast('寫多幾句先再交俾 AI 批改啦！'); return; }
+          writingGrading = true;
+          renderWriting();
+          try {
+            const res = await cloudFetch('/api/grade', {
+              method: 'POST',
+              body: JSON.stringify({
+                title: item.title, genre: item.genre, prompt: item.prompt,
+                lang: item.lang, targetMin: item.targetMin, targetMax: item.targetMax,
+                essay: essayText
+              })
+            });
+            if (!state.writingGrades) state.writingGrades = {};
+            state.writingGrades[item.id] = res.result;
+            setCloudStatus('online');
+            if (res.result.totalScore >= 96) { playTone('win'); launchConfetti(); }
+            else playTone('ok');
+            saveState();
+            showToast(`✨ AI 批改完成：${res.result.totalScore} 分！`);
+          } catch (e) {
+            setCloudStatus('error');
+            showToast('AI 批改失敗：' + e.message);
+          } finally {
+            writingGrading = false;
+            renderWriting();
+          }
+        };
+      }
+      const sendScoreBtn = document.getElementById('w-send-score-btn');
+      if (sendScoreBtn) {
+        sendScoreBtn.onclick = () => {
+          const g = state.writingGrades && state.writingGrades[item.id];
+          if (g) pendingParentScore = g.totalScore;
+          switchTab('parent');
+        };
+      }
     }
 
     /* ---------------- TAB 5: REWARDS BANK, BADGES & STATS ---------------- */
@@ -1975,7 +2224,7 @@
             <h2 class="text-base font-bold" style="margin:0">⚖️ 今日綜合評分結算（${todayKey}）</h2>
             <p class="text-xs muted" style="margin:0">輸入小朋友今日綜合分數（可貼去聊天室叫 AI 批改後填寫），系統會自動按規則結算打機時間及現金積分：</p>
             <div class="row">
-              <input id="p-score-in" type="number" min="0" max="100" class="field" style="width:100px;text-align:center;font-weight:700" value="${settled ? settled.score : ''}" placeholder="0–100" />
+              <input id="p-score-in" type="number" min="0" max="100" class="field" style="width:100px;text-align:center;font-weight:700" value="${pendingParentScore !== null ? pendingParentScore : (settled ? settled.score : '')}" placeholder="0–100" />
               <button id="p-settle-btn" class="btn btn-primary">${settled ? '重新結算今日' : '結算今日獎罰'}</button>
             </div>
             ${settled ? `<div class="text-xs font-bold" style="color:${settled.gameDelta >= 0 ? 'var(--success)' : 'var(--error)'}">今日已結算：${settled.score} 分 → 打機 ${settled.gameDelta >= 0 ? '+' : ''}${settled.gameDelta} 分鐘 · 現金積分 ${settled.cashDelta >= 0 ? '+' : ''}${settled.cashDelta} 分</div>` : ''}
@@ -2018,6 +2267,39 @@
           </div>
         </div>
 
+        <!-- Cloud AI & Realtime Sync Config -->
+        <div class="card space-y-3" style="border-color:var(--primary)">
+          <div class="between">
+            <div>
+              <h2 class="text-base font-bold" style="margin:0">☁️ 聯網後端設定（真 AI API ＋ 雲端資料庫同步）</h2>
+              <p class="text-xs muted" style="margin:3px 0 0">部署好 repo 入面嘅 <code>worker/</code>（Cloudflare Workers 免費版）後填入以下資料，屋企所有手機／iPad／電腦即時同步！</p>
+            </div>
+            <label class="row text-xs" style="cursor:pointer">
+              <input id="p-cloud-auto" type="checkbox" ${cloudCfg.autoSync ? 'checked' : ''} style="accent-color:var(--primary)" /> 自動雲端同步
+            </label>
+          </div>
+          <div class="grid-3">
+            <div class="space-y-1">
+              <label class="text-xs font-bold" for="p-api-url">後端 API 網址</label>
+              <input id="p-api-url" class="field" type="url" value="${escapeHtml(cloudCfg.apiUrl)}" placeholder="https://hk-s1-prep-api.xxx.workers.dev" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-bold" for="p-family-id">家庭同步代碼</label>
+              <input id="p-family-id" class="field" type="text" value="${escapeHtml(cloudCfg.familyId)}" placeholder="myhome-s1" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-bold" for="p-sync-token">同步密碼（Sync Token）</label>
+              <input id="p-sync-token" class="field" type="password" value="${escapeHtml(cloudCfg.syncToken)}" placeholder="同 Worker Secret 一致" />
+            </div>
+          </div>
+          <div class="row">
+            <button id="p-cloud-save-test" class="btn btn-primary btn-sm">儲存並測試連線</button>
+            <button id="p-cloud-pull" class="btn btn-sm" ${!isCloudReady() ? 'disabled' : ''}>☁️ 從雲端拉取</button>
+            <button id="p-cloud-push" class="btn btn-sm" ${!isCloudReady() ? 'disabled' : ''}>⬆️ 推送上雲端</button>
+            <span id="p-cloud-diag" class="text-xs muted"></span>
+          </div>
+        </div>
+
         <!-- Cross-device Backup & Security -->
         <div class="grid-2">
           <div class="card space-y-3">
@@ -2050,10 +2332,35 @@
       `;
 
       document.getElementById('p-relock-btn').onclick = () => { parentUnlocked = false; updateHeader(); renderParent(); };
+      document.getElementById('p-cloud-auto').onchange = (e) => { cloudCfg.autoSync = !!e.target.checked; saveCloudCfg(); };
+      document.getElementById('p-cloud-save-test').onclick = async () => {
+        cloudCfg.apiUrl = document.getElementById('p-api-url').value.trim().replace(/\/$/, '');
+        cloudCfg.familyId = document.getElementById('p-family-id').value.trim() || 'myhome-s1';
+        cloudCfg.syncToken = document.getElementById('p-sync-token').value.trim();
+        saveCloudCfg();
+        const diag = document.getElementById('p-cloud-diag');
+        if (!isCloudReady()) { setCloudStatus('off'); diag.textContent = '請填妥 API 網址與同步密碼'; return; }
+        diag.textContent = '測試連線中...';
+        try {
+          const h = await fetch(cloudCfg.apiUrl + '/api/health').then(r => r.json());
+          if (!h.ok) throw new Error('健康檢查失敗');
+          await pullCloudState(false, true);
+          diag.textContent = `✓ 連線成功（AI：${h.aiProvider} · 資料庫：${h.hasKV ? '已綁定' : '未綁定'}）`;
+          diag.style.color = 'var(--success)';
+          showToast('🟢 雲端 AI 與資料庫連線成功！');
+        } catch (e) {
+          setCloudStatus('error');
+          diag.textContent = '連線失敗：' + e.message;
+          diag.style.color = 'var(--error)';
+        }
+      };
+      document.getElementById('p-cloud-pull').onclick = () => pullCloudState(true, false);
+      document.getElementById('p-cloud-push').onclick = () => pushCloudState(false);
       document.getElementById('p-settle-btn').onclick = () => {
         const v = document.getElementById('p-score-in').value.trim();
         if (v === '' || isNaN(Number(v))) { showToast('請先輸入 0–100 嘅分數'); return; }
         const res = settleCompositeScore(todayKey, Number(v));
+        pendingParentScore = null;
         if (!state.dailyLog[todayKey]) state.dailyLog[todayKey] = { done: true, note: '' };
         updateHeader(); renderParent();
         showToast(`已結算 ${res.score} 分：打機 ${res.gameDelta >= 0 ? '+' : ''}${res.gameDelta} 分、積分 ${res.cashDelta >= 0 ? '+' : ''}${res.cashDelta}`);
@@ -2131,8 +2438,9 @@
     document.getElementById('pin-cancel').onclick = closePinModal;
     document.querySelectorAll('#pin-keypad .key-btn').forEach(btn => { btn.onclick = () => handlePinKey(btn.dataset.key); });
 
-    // Initial render
+    // Initial render + auto cloud pull if configured
     switchTab(state.activeTab || 'daily');
+    if (isCloudReady() && cloudCfg.autoSync) { pullCloudState(false, true); }
   </script>
 </body>
 </html>

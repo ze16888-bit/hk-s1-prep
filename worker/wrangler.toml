@@ -1,0 +1,21 @@
+name = "hk-s1-prep-api"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 允許前端網頁連線嘅來源（逗號分隔）。部署後請確保包含你嘅 GitHub Pages 網址
+ALLOWED_ORIGINS = "https://ze16888-bit.github.io,http://localhost:8787,http://localhost:3000"
+# 預設模型（支援 Gemini 或 OpenAI 相容端點）
+GEMINI_MODEL = "gemini-2.5-flash"
+OPENAI_BASE_URL = "https://api.openai.com/v1"
+OPENAI_MODEL = "gpt-4o-mini"
+
+# 雲端資料庫 KV 命名空間（部署前先執行 npx wrangler kv namespace create PREP_KV，再貼上真實 id）
+[[kv_namespaces]]
+binding = "PREP_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# 安全秘密金鑰請用 wrangler secret put 設定，千祈唔好寫入呢個檔案：
+#   npx wrangler secret put GEMINI_API_KEY
+#   （或使用 OpenAI 相容 API：npx wrangler secret put OPENAI_API_KEY）
+#   npx wrangler secret put FAMILY_SYNC_TOKEN
