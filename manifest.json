@@ -1,0 +1,10 @@
+{
+  "name": "香港升中備戰 · 每日 20 分鐘小基地",
+  "short_name": "升中小基地",
+  "description": "香港小六升中練習、雙向 AI 面試模擬、30 分鐘作文與獎勵銀行",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#2563eb",
+  "lang": "zh-HK"
+}

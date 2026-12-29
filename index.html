@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>香港升中模擬練習 &amp; 面試訓練站</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f3f6fb;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --secondary: #eef2f7;
+      --secondary-foreground: #1e293b;
+      --border: #dbe3ee;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --accent: #0284c7;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0891b2;
+      --chart-3: #16a34a;
+      --chart-4: #9333ea;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --card: #162033;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --secondary: #22304a;
+        --secondary-foreground: #f1f5f9;
+        --border: #2b3b57;
+        --primary: #60a5fa;
+        --primary-foreground: #0b1120;
+        --accent: #38bdf8;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #60a5fa;
+        --chart-2: #22d3ee;
+        --chart-3: #4ade80;
+        --chart-4: #c084fc;
+      }
+    }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang HK', 'Noto Sans TC', 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+    .app-wrap { max-width: 980px; margin: 0 auto; padding: 12px 12px 48px; display: flex; flex-direction: column; gap: 14px; }
+    @media (min-width: 640px) { .app-wrap { padding: 20px 20px 56px; gap: 16px; } }
+    .card { background-color: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+    @media (min-width: 640px) { .card { padding: 20px; } }
+    .card-soft { background-color: var(--secondary); border-radius: 14px; padding: 12px 14px; }
+    .tint-primary { background-color: color-mix(in srgb, var(--primary) 13%, transparent); }
+    .tint-success { background-color: color-mix(in srgb, var(--success) 14%, transparent); }
+    .tint-error { background-color: color-mix(in srgb, var(--error) 13%, transparent); }
+    .tint-warning { background-color: color-mix(in srgb, var(--warning) 15%, transparent); }
+    .tint-accent { background-color: color-mix(in srgb, var(--accent) 14%, transparent); }
+    .b-primary { border-color: var(--primary) !important; }
+    .b-success { border-color: var(--success) !important; }
+    .b-error { border-color: var(--error) !important; }
+    .b-warning { border-color: var(--warning) !important; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border); background-color: var(--card); color: var(--foreground); font-size: 13px; font-weight: 600; cursor: pointer; transition: transform 0.08s ease, opacity 0.15s ease, border-color 0.15s ease; min-height: 38px; line-height: 1.2; text-decoration: none; }
+    .btn:hover:not(:disabled) { border-color: var(--primary); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background-color: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .btn-success { background-color: var(--success); color: var(--primary-foreground); border-color: var(--success); }
+    .btn-warning { background-color: var(--warning); color: var(--primary-foreground); border-color: var(--warning); }
+    .btn-error { background-color: var(--error); color: var(--primary-foreground); border-color: var(--error); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; min-height: 32px; border-radius: 10px; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+    .tab-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-strip::-webkit-scrollbar { display: none; }
+    .tab-btn { flex-shrink: 0; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border); background-color: var(--card); color: var(--foreground); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; min-height: 40px; }
+    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn.active { background-color: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .pill-btn { flex-shrink: 0; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background-color: var(--card); color: var(--foreground); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+    .pill-btn.active { background-color: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); border-color: var(--primary); }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .grid-md-split { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    @media (min-width: 780px) { .grid-md-split { grid-template-columns: 280px minmax(0, 1fr); } }
+    .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .rules-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    @media (min-width: 720px) { .rules-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .progress-track { width: 100%; height: 9px; border-radius: 999px; background-color: var(--secondary); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background-color: var(--primary); transition: width 0.35s ease; }
+    .field { width: 100%; border-radius: 12px; border: 1px solid var(--border); background-color: var(--background); color: var(--foreground); padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.15s ease; }
+    .field:focus { border-color: var(--primary); }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted-foreground); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; background-color: var(--background); border: 1px solid var(--border); }
+    .bubble { max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: 13.5px; line-height: 1.55; white-space: pre-line; }
+    .bubble-ai { align-self: flex-start; background-color: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .bubble-kid { align-self: flex-end; background-color: color-mix(in srgb, var(--primary) 16%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); border-bottom-right-radius: 4px; }
+    .modal-backdrop { position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-card { width: 100%; max-width: 400px; background-color: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28); }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 12px 0; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border); transition: all 0.12s ease; }
+    .pin-dot.filled { background-color: var(--primary); border-color: var(--primary); transform: scale(1.1); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .key-btn { height: 48px; border-radius: 12px; border: 1px solid var(--border); background-color: var(--secondary); color: var(--foreground); font-size: 18px; font-weight: 700; cursor: pointer; }
+    .key-btn:active { transform: scale(0.96); }
+    .confetti-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 80; }
+    .confetti-piece { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: fall 1.9s ease-out forwards; }
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(102vh) rotate(560deg); opacity: 0; }
+    }
+    .pulse-mic { animation: pulseMic 1.2s infinite; }
+    @keyframes pulseMic {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--error) 45%, transparent); }
+      50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--error) 0%, transparent); }
+    }
+    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 10px 16px; border-radius: 999px; background-color: var(--foreground); color: var(--background); font-size: 13px; font-weight: 600; z-index: 90; box-shadow: 0 10px 30px rgba(0,0,0,0.22); max-width: 92vw; text-align: center; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13.5px; }
+    .text-base { font-size: 15px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 22px; }
+    .text-2xl { font-size: 28px; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .opt-btn { width: 100%; text-align: left; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--border); background-color: var(--card); color: var(--foreground); font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; line-height: 1.45; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    .opt-btn:hover { border-color: var(--primary); background-color: var(--secondary); }
+    .opt-btn.opt-ok { border-color: var(--success); background-color: color-mix(in srgb, var(--success) 15%, transparent); }
+    .opt-btn.opt-bad { border-color: var(--error); background-color: color-mix(in srgb, var(--error) 14%, transparent); }
+    .opt-btn.opt-dim { opacity: 0.62; }
+    .list-item { width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background-color: var(--card); color: var(--foreground); cursor: pointer; transition: border-color 0.15s ease; }
+    .list-item:hover { border-color: var(--primary); }
+    .list-item.active { border-color: var(--primary); background-color: color-mix(in srgb, var(--primary) 13%, transparent); }
+    .check-pill { display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--border); cursor: pointer; font-size: 12.5px; line-height: 1.4; }
+    .check-pill.checked { border-color: var(--success); background-color: color-mix(in srgb, var(--success) 13%, transparent); }
+    .divider { border-top: 1px solid var(--border); padding-top: 12px; }
+    .quote-bar { padding: 12px 14px; border-radius: 13px; background-color: var(--secondary); border-left: 4px solid var(--primary); font-size: 14px; line-height: 1.6; }
+    .scroll-list { max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+    @media (min-width: 780px) { .scroll-list { max-height: 520px; } }
+    .dot-nav { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background-color: var(--secondary); color: var(--foreground); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .dot-nav.ok { border-color: var(--success); background-color: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+    .dot-nav.bad { border-color: var(--error); background-color: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
+    .dot-nav.cur { outline: 2px solid var(--primary); outline-offset: 1px; }
+  </style>
+</head>
+<body>
+  <div id="confetti-layer" class="confetti-layer"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="app-wrap">
+    <!-- ==================== HEADER + FRONT REWARD RULES BOARD ==================== -->
+    <header class="card space-y-3">
+      <div class="between" style="align-items:flex-start">
+        <div class="min-w-0" style="flex:1 1 280px">
+          <div class="row">
+            <h1 class="text-xl font-bold" style="margin:0;letter-spacing:-0.01em">香港升中備戰 · 每日 20 分鐘小基地</h1>
+            <span id="hdr-rank-badge" class="badge tint-primary" style="color:var(--primary)">Lv.1 小六挑戰者</span>
+          </div>
+          <p class="text-sm muted" style="margin:4px 0 0">中・英・數・常識 34 題 ＋ 雙向互動面試 ＋ 30 分鐘作文 ＋ 現金與打機獎勵銀行</p>
+        </div>
+        <div class="row">
+          <button id="sound-toggle-btn" class="btn btn-sm" title="開關音效">🔊 音效開</button>
+          <button id="parent-lock-btn" class="btn btn-sm">🔒 家長未解鎖</button>
+        </div>
+      </div>
+
+      <!-- Kid Live Stat Strip -->
+      <div class="stat-grid">
+        <div class="card-soft" style="text-align:center">
+          <div class="text-xs muted">連續打卡</div>
+          <div id="hdr-streak" class="text-lg font-bold tabular" style="color:var(--warning)">0 日</div>
+        </div>
+        <div class="card-soft tint-success" style="text-align:center;border:1px solid var(--success)">
+          <div class="text-xs" style="color:var(--success)">打機時間銀行</div>
+          <div id="hdr-game-bal" class="text-lg font-bold tabular" style="color:var(--success)">0 分鐘</div>
+        </div>
+        <div class="card-soft tint-warning" style="text-align:center;border:1px solid var(--warning)">
+          <div class="text-xs" style="color:var(--warning)">現金目標（120分＝$50）</div>
+          <div id="hdr-cash-pts" class="text-lg font-bold tabular" style="color:var(--warning)">0 / 120 積分</div>
+        </div>
+        <div class="card-soft" style="text-align:center">
+          <div class="text-xs muted">經驗值 XP</div>
+          <div id="hdr-xp" class="text-lg font-bold tabular" style="color:var(--primary)">0 XP</div>
+        </div>
+      </div>
+
+      <!-- FRONT-VISIBLE REWARD RULES BOARD -->
+      <div class="card-soft" style="border:1px dashed var(--primary)">
+        <div class="between" style="margin-bottom:8px">
+          <span class="text-xs font-bold" style="color:var(--primary)">🏆 今日獎勵規則看板（俾小朋友一眼睇清！）</span>
+          <span class="text-xs muted">中文每星期隨機出現 3–4 次 · 寫作文有 30 分鐘</span>
+        </div>
+        <div id="front-rules-strip" class="rules-strip"></div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="tab-strip" aria-label="主要分頁">
+        <button data-tab="daily" class="tab-btn active">每日 20 分鐘</button>
+        <button data-tab="quiz" class="tab-btn">各科練習（34題）</button>
+        <button data-tab="interview" class="tab-btn">AI 雙向面試（12題）</button>
+        <button data-tab="writing" class="tab-btn">作文 30 分鐘（6題）</button>
+        <button data-tab="rewards" class="tab-btn">獎勵銀行 &amp; 徽章</button>
+        <button data-tab="parent" class="tab-btn">🔒 家長專區</button>
+      </nav>
+    </header>
+
+    <!-- ==================== TAB CONTENTS ==================== -->
+    <section id="tab-daily" class="space-y-4"></section>
+    <section id="tab-quiz" class="hidden space-y-4"></section>
+    <section id="tab-interview" class="hidden space-y-4"></section>
+    <section id="tab-writing" class="hidden space-y-4"></section>
+    <section id="tab-rewards" class="hidden space-y-4"></section>
+    <section id="tab-parent" class="hidden space-y-4"></section>
+  </div>
+
+  <!-- ==================== PARENT PIN MODAL ==================== -->
+  <div id="pin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card space-y-3">
+      <div class="between">
+        <h2 class="text-lg font-bold" style="margin:0">🔒 家長密碼授權</h2>
+        <button id="pin-cancel" class="btn btn-sm">關閉</button>
+      </div>
+      <p id="pin-subtitle" class="text-xs muted" style="margin:0">請輸入 4 位家長 PIN 碼以解鎖家長功能（預設：8888，解鎖後可隨時更改）。</p>
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div id="pin-error" class="text-xs hidden" style="color:var(--error);text-align:center;font-weight:600"></div>
+      <div class="keypad" id="pin-keypad">
+        <button class="key-btn" data-key="1">1</button>
+        <button class="key-btn" data-key="2">2</button>
+        <button class="key-btn" data-key="3">3</button>
+        <button class="key-btn" data-key="4">4</button>
+        <button class="key-btn" data-key="5">5</button>
+        <button class="key-btn" data-key="6">6</button>
+        <button class="key-btn" data-key="7">7</button>
+        <button class="key-btn" data-key="8">8</button>
+        <button class="key-btn" data-key="9">9</button>
+        <button class="key-btn" data-key="clear" style="font-size:13px">清除</button>
+        <button class="key-btn" data-key="0">0</button>
+        <button class="key-btn" data-key="back" style="font-size:14px">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hk_s1_prep_v2';
+    const OLD_KEY = 'hk_s1_prep_v1';
+
+    const SUBJECT_META = {
+      chi: { label: '中文', color: 'var(--chart-1)', icon: '📖' },
+      eng: { label: '英文', color: 'var(--chart-2)', icon: '🔤' },
+      math: { label: '數學', color: 'var(--chart-3)', icon: '🧮' },
+      gs: { label: '常識・科學', color: 'var(--chart-4)', icon: '🌏' }
+    };
+
+    const INT_CAT_META = {
+      personal: { label: '個人及升學' },
+      situation: { label: '處境與時事' },
+      english: { label: '英文面試' },
+      group: { label: '小組討論' }
+    };
+
+    const DAILY_QUOTES = [
+      '「萬事起頭難，只要肯踏出第一步，你就已經贏咗一半！」',
+      '「唔怕錯，最怕唔敢試。每一條錯題都係幫你升分嘅寶藏！」',
+      '「每日進步 1%，一個月後你會對自己刮目相看。」',
+      '「面試唔係鬥背稿，而係真誠咁話俾老師聽你係一個點樣嘅人。」',
+      '「記住：今日儲低嘅每一分，都係向 HK$50 現金同打機時間邁進一步！」',
+      '「大聲講、望住人、微笑答，你已經跑贏好多人啦！」'
+    ];
+
+    const RANKS = [
+      { minXp: 0, title: 'Lv.1 小六挑戰者' },
+      { minXp: 120, title: 'Lv.2 醒目小先鋒' },
+      { minXp: 280, title: 'Lv.3 面試小達人' },
+      { minXp: 500, title: 'Lv.4 升中狀元郎' },
+      { minXp: 800, title: 'Lv.5 全能星級學霸' }
+    ];
+
+    // 34 Authentic HK P6 / S1 Prep Questions
+    const QUIZ_QUESTIONS = [
+      // 中文 (12)
+      { id: 'c1', subject: 'chi', type: '成語運用', question: '下列哪一句的成語運用最恰當？',
+        options: ['A. 哥哥每次考前都臨急抱佛腳，真是胸有成竹。', 'B. 我們學習要循序漸進，切忌揠苗助長，否則只會適得其反。', 'C. 妹妹打爛花瓶卻說不是她幹的，真是塞翁失馬。', 'D. 這位球員獨力難支，對手卻對他讚嘆不已，真是掩耳盜鈴。'],
+        answer: 1, explanation: '「揠苗助長」比喻急於求成、違反規律，反而弄糟事情，最配合「循序漸進」與「適得其反」。' },
+      { id: 'c2', subject: 'chi', type: '錯別字辨析', question: '以下哪一組詞語「完全沒有」錯別字？',
+        options: ['A. 再接再勵、迫不及待', 'B. 甘拜下風、名列前茅', 'C. 一鼓作氣、不可思意', 'D. 走投無路、按步就班'],
+        answer: 1, explanation: '正確寫法：再接再厲、不可思議、按部就班。只有 B 完全正確。' },
+      { id: 'c3', subject: 'chi', type: '修辭手法', question: '「微風輕輕撫摸着小草的臉頰，小草也開心地點了點頭。」運用了甚麼修辭手法？',
+        options: ['A. 明喻', 'B. 擬人', 'C. 排比', 'D. 誇張'],
+        answer: 1, explanation: '把「微風」和「小草」寫成懂得撫摸、開心點頭，屬於「擬人」法。' },
+      { id: 'c4', subject: 'chi', type: '關聯詞', question: '「______遇到再大的困難，我們______要堅持下去，絕不輕言放棄。」應填上哪組關聯詞？',
+        options: ['A. 雖然 …… 但是 ……', 'B. 因為 …… 所以 ……', 'C. 即使 …… 也 ……', 'D. 與其 …… 不如 ……'],
+        answer: 2, explanation: '句子表達「假設讓步」關係，「即使……也……」最貼切。' },
+      { id: 'c5', subject: 'chi', type: '標點符號', question: '下列哪一句的標點符號使用最正確？',
+        options: ['A. 爸爸問我：「你今日做完功課未呀？」', 'B. 媽媽買了蘋果、橙、香蕉、和提子。', 'C. 「快啲起啦！」媽媽叫道：「就嚟遲到喇！」', 'D. 我最鍾意嘅書係《小王子》，你呢！'],
+        answer: 0, explanation: 'B 的「和」前不用頓號；C「叫道」後應用逗號；D 疑問句應用問號「？」。' },
+      { id: 'c6', subject: 'chi', type: '閱讀理解', passage: '「小時候總覺得爸爸話很少，他從不說『我愛你』，只會在下雨天默默站在校門口，把傘傾向我這邊，自己半邊肩膀全濕透了。長大後我才明白，真正的愛不一定靠言語表達。」',
+        question: '作者最想表達甚麼？',
+        options: ['A. 爸爸性格害羞，不善溝通。', 'B. 香港經常下雨，上學不便。', 'C. 父愛沉默內斂，透過實際行動展現出來。', 'D. 父母應該每天說「我愛你」。'],
+        answer: 2, explanation: '透過撐傘傾向子女、自己濕透肩膀的細節，表達沉默而深厚的父愛。' },
+      { id: 'c7', subject: 'chi', type: '古詩名句', question: '「誰言寸草心，報得三春暉」這句古詩主要歌頌甚麼情感？',
+        options: ['A. 兄弟手足之情', 'B. 朋友離別之愁', 'C. 母親無私的養育之恩', 'D. 思念家鄉之情'],
+        answer: 2, explanation: '出自孟郊《遊子吟》，以小草比喻子女，三春暖陽比喻偉大的母愛。' },
+      { id: 'c8', subject: 'chi', type: '近義與反義', question: '以下哪一組詞語的關係與「謙虛 — 驕傲」相同？',
+        options: ['A. 勇敢 — 無畏', 'B. 珍惜 — 浪費', 'C. 快樂 — 愉悅', 'D. 仔細 — 認真'],
+        answer: 1, explanation: '「謙虛」和「驕傲」是反義詞；「珍惜」和「浪費」亦是反義詞，其餘三組皆為近義詞。' },
+      { id: 'c9', subject: 'chi', type: '病句修改', question: '「透過老師的耐心教導，使我終於明白這道數學題。」這句的問題是甚麼？',
+        options: ['A. 缺少了賓語', 'B. 「透過」和「使」連用導致缺少主語', 'C. 用了錯別字', 'D. 詞序顛倒'],
+        answer: 1, explanation: '應刪去「透過」或「使」其中一個，改成「老師的耐心教導，使我……」。' },
+      { id: 'c10', subject: 'chi', type: '書信格式', question: '寫信給長輩（例如外公）時，下列哪個祝頌語及格式最適當？',
+        options: ['A. 祝／學業進步！', 'B. 此致／敬禮！', 'C. 祝／身體健康，老當益壯！', 'D. 順頌／玩得開心！'],
+        answer: 2, explanation: '「身體健康，老當益壯」最配合長輩；「學業進步」用於平輩或晚輩。' },
+      { id: 'c11', subject: 'chi', type: '文言小品', passage: '「學而不思則罔，思而不學則殆。」（《論語》）',
+        question: '這句話提醒我們學習時應該怎樣？',
+        options: ['A. 只要死記硬背就足夠', 'B. 只需自己空想，不必看書', 'C. 把「學習」和「思考」結合起來', 'D. 多做運動少看書'],
+        answer: 2, explanation: '只讀書不思考會迷惘，只空想不讀書會疑惑／危險，強調學與思並重。' },
+      { id: 'c12', subject: 'chi', type: '量詞運用', question: '「一______明月高掛在夜空中，灑下一______柔和的月光。」應填上哪組量詞？',
+        options: ['A. 隻、條', 'B. 輪、片', 'C. 塊、粒', 'D. 把、朵'],
+        answer: 1, explanation: '形容圓滿的月亮用「一輪明月」，形容大範圍的月光用「一片月光」。' },
+
+      // 英文 (8)
+      { id: 'e1', subject: 'eng', type: 'Tenses', question: 'Kelly ______ in Sha Tin since she was six years old.',
+        options: ['A. lived', 'B. has lived', 'C. is living', 'D. lives'],
+        answer: 1, explanation: '「since + 過去時間點」要用現在完成式（Present Perfect Tense）：has lived。' },
+      { id: 'e2', subject: 'eng', type: 'Conditional', question: 'If it ______ heavily tomorrow, we will cancel the picnic at Tai Po Waterfront Park.',
+        options: ['A. will rain', 'B. rained', 'C. rains', 'D. raining'],
+        answer: 2, explanation: 'Type 1 Conditional：If + Present Simple（rains）,主句用 will + 原形。' },
+      { id: 'e3', subject: 'eng', type: 'Gerund Trap', question: 'All the Primary 6 students are looking forward to ______ their new secondary school.',
+        options: ['A. visit', 'B. visited', 'C. visiting', 'D. visits'],
+        answer: 2, explanation: '「look forward to + V-ing」！呢度個 to 係介詞，所以後面跟 visiting。' },
+      { id: 'e4', subject: 'eng', type: 'Prepositions', question: 'Tommy apologised ______ his teacher ______ being late for the morning assembly.',
+        options: ['A. to … for', 'B. for … to', 'C. with … about', 'D. at … for'],
+        answer: 0, explanation: '固定配搭：apologise to someone for something（向某人為某事道歉）。' },
+      { id: 'e5', subject: 'eng', type: 'Passive Voice', question: 'This storybook ______ by a famous Hong Kong illustrator last year.',
+        options: ['A. writes', 'B. wrote', 'C. was written', 'D. is written'],
+        answer: 2, explanation: '故事書係被寫，加上時間係 last year，所以用過去被動語態 was written。' },
+      { id: 'e6', subject: 'eng', type: 'Reading', passage: '"Although the school choir practised only twice a week, every member stayed focused during rehearsals. On the night of the competition, they sang harmoniously and won first prize."',
+        question: 'Why did the choir win first prize?',
+        options: ['A. They practised every single day after school.', 'B. They had the most expensive uniforms.', 'C. They stayed focused and performed well together.', 'D. No other schools joined the competition.'],
+        answer: 2, explanation: '文中強調他們專注排練（stayed focused）及演唱合拍（sang harmoniously）。' },
+      { id: 'e7', subject: 'eng', type: 'Relative Pronoun', question: 'The girl ______ won the English Storytelling Competition is my classmate.',
+        options: ['A. which', 'B. who', 'C. where', 'D. whose'],
+        answer: 1, explanation: '先行詞係人（The girl），喺從句作主語，用關係代詞 who。' },
+      { id: 'e8', subject: 'eng', type: 'Comparatives', question: 'Taking the MTR is usually much ______ than taking a bus during rush hour.',
+        options: ['A. fast', 'B. faster', 'C. fastest', 'D. the fastest'],
+        answer: 1, explanation: '句中有 than 表示兩者比較，加上 much 修飾比較級，所以用 faster。' },
+
+      // 數學 (8)
+      { id: 'm1', subject: 'math', type: '百分數折扣', question: '一本英文故事書原價 $240，書店推出八五折優惠，會員再減 $15。會員買呢本書要付幾多元？',
+        options: ['A. $185', 'B. $189', 'C. $194', 'D. $204'],
+        answer: 1, explanation: '$240 × 0.85 = $204；再減會員優惠 $15：$204 − $15 = $189。' },
+      { id: 'm2', subject: 'math', type: '簡易方程', question: '哥哥今年 x 歲，妹妹比哥哥細 4 歲。兩人年齡總和係 28 歲。妹妹今年幾多歲？',
+        options: ['A. 10 歲', 'B. 12 歲', 'C. 14 歲', 'D. 16 歲'],
+        answer: 1, explanation: 'x + (x − 4) = 28 → 2x = 32 → x = 16（哥哥）。題目問妹妹：16 − 4 = 12 歲！' },
+      { id: 'm3', subject: 'math', type: '速率與時間', question: '一架巴士以平均時速 72 公里行駛 30 公里，需要多少分鐘？',
+        options: ['A. 20 分鐘', 'B. 24 分鐘', 'C. 25 分鐘', 'D. 30 分鐘'],
+        answer: 2, explanation: '30 ÷ 72 = 5/12 小時；5/12 × 60 = 25 分鐘。' },
+      { id: 'm4', subject: 'math', type: '分數應用', question: '一條絲帶長 2 米，用咗全條嘅 3/5 包禮物，再剪去「剩餘部分」嘅 1/2 整蝴蝶結。最後剩低幾多米？',
+        options: ['A. 0.2 米', 'B. 0.4 米', 'C. 0.6 米', 'D. 0.8 米'],
+        answer: 1, explanation: '剩餘 = 2 × (2/5) = 0.8 米；再減一半：0.8 × 1/2 = 0.4 米。' },
+      { id: 'm5', subject: 'math', type: '體積與容量', question: '長方體水缸長 25 cm、闊 20 cm，倒入 3 公升嘅水（沒有溢出），水面上升幾多 cm？',
+        options: ['A. 4 cm', 'B. 5 cm', 'C. 6 cm', 'D. 8 cm'],
+        answer: 2, explanation: '3 公升 = 3000 cm³；底面積 = 25 × 20 = 500 cm²；上升 = 3000 ÷ 500 = 6 cm。' },
+      { id: 'm6', subject: 'math', type: '平均數', question: '志明頭 4 次測驗平均分係 82 分，第 5 次要考到幾多分，5 次總平均先可以達到 85 分？',
+        options: ['A. 93 分', 'B. 95 分', 'C. 97 分', 'D. 99 分'],
+        answer: 2, explanation: '5 次總分 = 85 × 5 = 425；頭 4 次 = 82 × 4 = 328；425 − 328 = 97 分。' },
+      { id: 'm7', subject: 'math', type: '三角形面積', question: '一個三角形底長 14 cm，高 9 cm，它的面積是多少？',
+        options: ['A. 23 cm²', 'B. 46 cm²', 'C. 63 cm²', 'D. 126 cm²'],
+        answer: 2, explanation: '三角形面積 = 底 × 高 ÷ 2 = 14 × 9 ÷ 2 = 63 cm²。記得除以 2！' },
+      { id: 'm8', subject: 'math', type: '比例分配', question: '一盒餅乾有 48 塊，小明同妹妹按 5 : 3 嘅比例分配，小明分到幾多塊？',
+        options: ['A. 18 塊', 'B. 24 塊', 'C. 30 塊', 'D. 32 塊'],
+        answer: 2, explanation: '總共 5 + 3 = 8 份；每份 = 48 ÷ 8 = 6 塊；小明佔 5 份：6 × 5 = 30 塊。' },
+
+      // 常識／人文與科學 (6)
+      { id: 'g1', subject: 'gs', type: '香港地理', question: '香港最高嘅山峰係邊一座（海拔約 957 米）？',
+        options: ['A. 太平山', 'B. 大帽山', 'C. 鳳凰山', 'D. 獅子山'],
+        answer: 1, explanation: '大帽山（957 米）係香港最高峰；其次係大嶼山嘅鳳凰山（934 米）。' },
+      { id: 'g2', subject: 'gs', type: '生物科學', question: '綠色植物進行光合作用時，除了陽光和二氧化碳，還需要吸收甚麼？',
+        options: ['A. 氧氣', 'B. 水', 'C. 氮氣', 'D. 食鹽'],
+        answer: 1, explanation: '光合作用需要陽光、二氧化碳和水，製造養分並釋放氧氣。' },
+      { id: 'g3', subject: 'gs', type: '香港公民', question: '目前負責發行香港紙幣（港元鈔票）的三間發鈔銀行不包括哪一間？',
+        options: ['A. 滙豐銀行', 'B. 渣打銀行', 'C. 中國銀行（香港）', 'D. 恒生銀行'],
+        answer: 3, explanation: '香港三間法定發鈔銀行為滙豐、渣打及中銀（香港），十元紙幣／膠鈔則由政府發行。' },
+      { id: 'g4', subject: 'gs', type: '物理與電學', question: '把兩粒燈泡以「並聯」方式連接到電池，如果其中一粒燈泡燒咗，另一粒會點？',
+        options: ['A. 立即熄滅', 'B. 依然保持發亮', 'C. 會爆炸', 'D. 變暗到睇唔到'],
+        answer: 1, explanation: '並聯電路有多於一條獨立路徑，一粒損壞唔會截斷另一粒嘅電流，所以屋企電器通常用並聯！' },
+      { id: 'g5', subject: 'gs', type: '環保保育', question: '環保「3R」原則（Reduce、Reuse、Recycle）當中，哪一項應該排在最優先？',
+        options: ['A. Reduce（從源頭減少廢物）', 'B. Reuse（重用物品）', 'C. Recycle（回收再造）', 'D. 三者一樣，先回收最好'],
+        answer: 0, explanation: '減少使用及浪費（Reduce）係最慳資源、最有效保護環境嘅第一步。' },
+      { id: 'g6', subject: 'gs', type: '聲音傳播', question: '聲音喺以下邊一種物質入面傳播速度最快？',
+        options: ['A. 真空', 'B. 空氣（氣體）', 'C. 水（液體）', 'D. 鋼鐵（固體）'],
+        answer: 3, explanation: '聲音傳播速度：固體 ＞ 液體 ＞ 氣體；喺真空中完全唔能夠傳播聲音。' }
+    ];
+
+    // 12 Interview Scenarios with Two-way Smart Examiner Config
+    const INTERVIEW_QUESTIONS = [
+      { id: 'i1', category: 'personal', lang: '粵語', title: '1 分鐘自我介紹',
+        prompt: '各位同學你好！唔該你先介紹一下自己，等老師更加認識你嘅性格、興趣同強項啦。',
+        framework: ['問好＋姓名、小學及 1–2 個性格形容詞。', '講 1 項代表性課外活動／服務（重點講學到咩）。', '簡單講升中期望並禮貌結尾。'],
+        modelAnswer: '各位老師你好！我叫陳子謙，今年喺XX小學讀小六，我性格開朗又有責任感。我除咗鍾意數學，仲係風紀隊隊長，學識冷靜處理同學嘅爭執。平時我鍾意游水鍛鍊毅力。希望升上中學可以繼續發掘興趣，多謝老師！',
+        followUps: ['你喺呢項活動或者服務入面，遇過咩挑戰？', '如果用三個詞語形容自己，你會揀邊三個？'],
+        rubric: ['開場有禮貌、微笑自然', '唔似背稿，聲線清晰', '有真實例子（唔止列清單）', '時間約 45–75 秒'] },
+      { id: 'i2', category: 'personal', lang: '粵語', title: '點解想報讀本校？',
+        prompt: '香港有咁多間中學，點解你特別想入讀我哋學校呢？',
+        framework: ['講出學校 1–2 個真實特色（STEM、戲劇、體藝、關愛文化）。', '扣連自己嘅興趣與性格。', '表達入學後想參與嘅學會或貢獻。'],
+        modelAnswer: '我欣賞貴校重視全人發展，特別係創科同體藝平衡。開放日見到師兄師姐好用心介紹機械人作品，好吸引我。升中後我想參加創科學會或者義工隊，回饋學校。',
+        followUps: ['如果最後冇機會入到最想入嗰個學會，你會點？', '你今日嚟到學校第一印象係點？'],
+        rubric: ['有具體學校特色', '有扣連個人興趣強項', '語氣真誠有熱誠'] },
+      { id: 'i3', category: 'personal', lang: '粵語', title: '最難忘嘅一次失敗經驗',
+        prompt: '可唔可以分享一次你遇過嘅困難或者失敗，同埋你點樣重新振作呢？',
+        framework: ['簡述事件背景。', '坦白講當時感受（失望／緊張係好正常）。', '具體改善行動＋學到咩道理。'],
+        modelAnswer: '五年級朗誦比賽我上台太緊張忘記一句詞，最後冇獎，當時好失望。後來我同老師檢討，發現自己冇模擬過喺人前練習，於是每晚對鏡同家人練習。今年我克服到緊張，雖然只係良好獎，但我好開心自己有進步。',
+        followUps: ['平時有壓力時你會點樣減壓？', '呢件事對升中學習有咩提醒？'],
+        rubric: ['坦白承認不足，冇賴人', '有實際改善行動', '重點放喺成長反思'] },
+      { id: 'i4', category: 'situation', lang: '粵語', title: '好朋友考試作弊點處理？',
+        prompt: '如果你發現好朋友喺考試期間偷偷睇「貓紙」，你會點處理？',
+        framework: ['表明原則：作弊唔啱，唔應該包庇。', '分步驟：先私下關心同勸朋友停止／自首。', '如果朋友唔聽，為佢長遠好先禮貌通知老師。'],
+        modelAnswer: '我明白佢係好朋友，但誠信更重要。考試後我會先私下搵佢傾，了解佢係咪太大壓力，勸佢向老師坦白。如果佢唔願意改，我會講明「為你好」再話俾老師知，希望老師輔導佢。',
+        followUps: ['萬一佢因為你話俾老師知而嬲咗你，唔同你玩，你會點？', '如果佢只係成日想抄你功課，你又點處理？'],
+        rubric: ['堅持誠信原則', '顧及朋友感受與溝通', '步驟合理有層次'] },
+      { id: 'i5', category: 'situation', lang: '粵語', title: 'AI 工具對學習係好事定壞事？',
+        prompt: '而家好多學生用 AI 幫手做功課，你覺得 AI 對學習係好事定壞事？點解？',
+        framework: ['持平立場：雙刃劍，睇我哋點用。', '好處＋例子（解釋思路、練會話）。', '壞處＋提醒（照抄失思考、可能有錯）。'],
+        modelAnswer: 'AI 係工具，冇分絕對好壞。好處係佢好似小老師咁解釋數學步驟同練英文；壞處係如果直接抄答案就學唔到嘢，而且 AI 有時會講錯。所以我會先自己諗，卡住先問 AI 啟發。',
+        followUps: ['你平時有用過 AI 嗎？你會點確保資料正確？', '你覺得將來 AI 會取代老師嗎？'],
+        rubric: ['能從正反兩面分析', '有個人真實例子', '表達獨立思考'] },
+      { id: 'i6', category: 'situation', lang: '粵語', title: '組員唔肯做分組功課',
+        prompt: '分組專題仲有三日就交，但有個組員咩都未做又唔覆訊息，你會點辦？',
+        framework: ['先冷靜溝通，了解原因（唔識／屋企有事）。', '拆細任務＋設小限期。', '做定後備方案，必要時如實反映俾老師。'],
+        modelAnswer: '我會喺學校直接搵佢傾，睇佢係咪唔識起步。之後幫佢拆細任務（例如搵圖同整理一段），約好聽日交。萬一真係唔趕，其他組員會先頂住確保準時交，再如實同老師匯報。',
+        followUps: ['你平時喺小組多數做領導定係執行？', '點樣喺開工第一日避免呢個問題？'],
+        rubric: ['唔會一嚟就發脾氣告狀', '有具體分工同後備方案', '展現團隊解難力'] },
+      { id: 'i7', category: 'english', lang: 'English', title: 'Self-Introduction (English)',
+        prompt: 'Good morning! Could you please introduce yourself briefly in English?',
+        framework: ['Greeting + name + primary school.', '1–2 hobbies or strengths + short reason (because...).', 'One sentence about what you look forward to in secondary school.'],
+        modelAnswer: 'Good morning, teachers. My name is Katie Wong, and I study at XX Primary School. I am cheerful and curious. In my free time, I enjoy reading adventure stories and playing badminton. I am excited to join the English Club in secondary school. Thank you!',
+        followUps: ['What is the most recent English book you read?', 'Which subject is most challenging for you, and why?'],
+        rubric: ['Clear pronunciation & pace', 'Complete sentences', 'Eye contact & smile', 'Uses linking words (because, also)'] },
+      { id: 'i8', category: 'english', lang: 'English', title: 'Change One Thing at School',
+        prompt: 'If you could change one thing about your primary school, what would it be and why?',
+        framework: ['Start with "If I could change one thing, I would..."', 'Explain 1–2 practical benefits for students.', 'Keep your tone polite and positive.'],
+        modelAnswer: 'I love my school, but if I could change one thing, I would build a green reading garden. Students could relax, read quietly, and refresh their minds during recess.',
+        followUps: ['How would students help take care of it?', 'What do you usually do during recess?'],
+        rubric: ['Uses conditional grammar correctly', 'Polite & constructive tone', 'Clear reason explained'] },
+      { id: 'i9', category: 'english', lang: 'English', title: 'A Person You Admire',
+        prompt: 'Who is the person you admire the most? Please tell us about him or her.',
+        framework: ['Name the person (family/teacher/athlete).', 'Describe 1–2 qualities + one real example.', 'Explain how this person inspires you.'],
+        modelAnswer: 'The person I admire most is my grandmother. She is hardworking and kind. She helps elderly neighbours and always listens patiently when I feel stressed. She inspires me to stay caring and resilient.',
+        followUps: ['How do you show thanks to this person?', 'Which quality do you share with them?'],
+        rubric: ['Sincere, concrete example', 'Good describing adjectives', 'Explains personal impact'] },
+      { id: 'i10', category: 'group', lang: '粵語', title: '中學生應否帶手機返學？',
+        prompt: '【小組討論】「中學生應否帶智能手機返學？」請先講出你嘅立場同理由。',
+        framework: ['先表明立場（贊成／反對／有條件攜帶）。', '講 1–2 個論點（安全聯絡 vs 分心／網絡問題）。', '提出折衷可行規則（入校門鎖櫃）。'],
+        modelAnswer: '我覺得中學生可以帶手機，但必須有規則。放學聯絡父母好方便又安全，但上堂一定會分心，所以入校門後應較飛行模式或鎖入儲物櫃。',
+        followUps: ['如果有人偷偷喺小息打機，你覺得點罰先公平？', '智能手錶又應唔應該限制呢？'],
+        rubric: ['立場清晰兼有折衷方案', '懂得回應及尊重他人', '規則切實可行'] },
+      { id: 'i11', category: 'group', lang: '粵語', title: '增加體育課定係科技課？',
+        prompt: '【小組討論】下年每星期多出一節課，應該用來加「體育課」定係「創科／編程課」？',
+        framework: ['肯定兩科嘅價值。', '揀一邊並用學生實際生活舉例。', '提出雙贏建議並邀請其他同學分享。'],
+        modelAnswer: '我覺得兩者都重要，但我偏向增加體育課。因為香港學生功課多又成日睇螢幕，運動可以減壓同強身健體，反而對讀其他科有幫助。創科可以用學會形式繼續學，不知大家點睇？',
+        followUps: ['唔太擅長運動嘅同學，你會點鼓勵佢？', '點樣可以把運動同科技結合？'],
+        rubric: ['論據貼合香港生活', '語氣平和，主動互動', '邏輯清晰'] },
+      { id: 'i12', category: 'group', lang: '粵語', title: '籌備學校慈善義賣日',
+        prompt: '【小組討論】你哋組要設計一個「學校慈善義賣日」攤位，請講吓賣咩、點宣傳同點分工。',
+        framework: ['定好主題（二手書／環保手作）。', '留意成本低、安全衛生。', '具體分工（收集、宣傳、收銀）。'],
+        modelAnswer: '我提議搞「二手書＋手繪環保鎖匙扣」攤位！成本低又環保，大家捐書就可以全數捐出。分工方面，兩位整海報宣傳，兩位定價，兩位負責收銀介紹。',
+        followUps: ['如果最後有書賣唔晒點算？', '點確保善款數目唔會計錯？'],
+        rubric: ['點子切合校園及成本', '分工清楚', '兼顧環保及慈善意義'] }
+    ];
+
+    const WRITING_PROMPTS = [
+      { id: 'w1', lang: 'chi', genre: '記敘文', title: '一件令我學會堅持的事',
+        prompt: '在日常生活中，我們總會遇到困難。請寫一件令你從想放棄到最後學會「堅持」的經歷，並說出你的感受和得著。',
+        targetMin: 350, targetMax: 500, unit: '字',
+        outline: ['開頭：交代背景同挑戰（如學踏單車、長跑、朗誦）。', '經過：點樣想放棄 → 邊句話鼓勵咗自己 → 咬緊牙關再試。', '結尾：交代結果同體會，首尾呼應。'],
+        expressions: ['萬事起頭難', '咬緊牙關', '皇天不負有心人', '半途而廢', '汗水沒有白流', '重新振作'],
+        checklist: ['清楚分 3–4 段', '寫出心理變化', '運用最少 2 個成語', '檢查錯別字與標點'],
+        model: '俗語說：「萬事起頭難。」對我來說，最令我學會堅持的一件事，就是去年暑假參加學校長跑隊訓練。\n\n起初，我以為跑步很簡單，誰知第一次練習就要跑五圈。才跑到第三圈，我已氣喘如牛，雙腿沉重，心想：「不如放棄吧！」教練走過來拍拍我的肩膀說：「只要不放棄，就算慢一點，每一步都是在進步。」\n\n聽了這句話，我咬緊牙關重新站起來。之後每星期我都提醒自己先跑好眼前每一圈。終於，在校運會上，我打破了自己的最佳紀錄！\n\n衝過終點那一刻，我明白只要願意堅持，汗水一定不會白流。' },
+      { id: 'w2', lang: 'chi', genre: '描寫抒情', title: '我最喜歡的校園角落',
+        prompt: '請描寫校園裏一個你最喜歡的角落（如圖書館、操場一角、音樂室），分享你在那裏發生的故事及感受。',
+        targetMin: 350, targetMax: 500, unit: '字',
+        outline: ['開頭：交代位置與第一印象。', '中間：用五感描寫環境，再寫一個溫馨小故事。', '結尾：抒發升中前嘅唔捨與珍惜。'],
+        expressions: ['陽光灑落', '書香四溢', '鬧中取靜', '流連忘返', '珍貴回憶', '依依不捨'],
+        checklist: ['最少兩種感官描寫', '有寫到「人」或「故事」', '結尾感情真摯', '段落過渡流暢'],
+        model: '在熱鬧的校園裏，我最喜歡的角落是三樓盡頭的圖書館窗邊座位。\n\n每逢小息，走廊人聲鼎沸，這裏卻鬧中取靜。推開木門，淡淡書香撲鼻而來。陽光灑落在書頁上，窗外偶爾傳來鳥鳴，令我頓時放鬆。\n\n記得期考前我心情低落，好朋友悄悄遞給我一本漫畫書，靜靜陪我坐了一個小息。從那天起，這裏藏着我們最溫暖的友誼。\n\n快將升中了，想到要離開這個角落，心裏實在依依不捨。我會珍藏這份美好回憶。' },
+      { id: 'w3', lang: 'chi', genre: '實用文書信', title: '寫給升中前自己的一封信',
+        prompt: '你即將升讀中一，請寫一封信回顧小學的收穫，並為中學生活訂立目標與鼓勵。',
+        targetMin: 350, targetMax: 500, unit: '字',
+        outline: ['格式：上款（頂格＋冒號）→ 問候 → 正文 → 祝頌語 → 下款 → 日期。', '回顧小學六年進步（學業／品格／友誼）。', '訂立 2 個具體中學目標。'],
+        expressions: ['光陰似箭', '滿載而歸', '再接再厲', '學業進步', '勇於嘗試', '不忘初心'],
+        checklist: ['上款頂格加冒號', '祝頌語對齊正確', '下款及日期位置正確', '目標具體正向'],
+        model: '親愛的自己：\n\n    你好！轉眼間你已經完成小學六年旅程，即將成為中學生了。\n\n    回顧六年，你從害羞的小朋友成長為可以自信做匯報的小六生。即使曾失利，你也懂得向師長請教，這份勇氣值得稱讚！\n\n    升中後功課增加，希望你每日規劃溫習時間，並勇於參加新學會，認識更多朋友。加油！\n\n    祝\n學習順利，天天開心！\n\n                                        未來的你\n                                二零二六年十二月二十九日' },
+      { id: 'w4', lang: 'eng', genre: 'Story / Recount', title: 'An Unforgettable Day at School',
+        prompt: 'Write a short recount about an unforgettable day at your primary school (e.g. Sports Day, Picnic, or Competition).',
+        targetMin: 110, targetMax: 170, unit: 'words',
+        outline: ['Beginning: When was it? Who were you with?', 'Middle: 2–3 key moments in Past Simple tense with connectors.', 'Ending: How you felt and why you will remember it.'],
+        expressions: ['full of excitement', 'cheered loudly', 'tried my best', 'burst into laughter', 'proud of myself', 'cherish this memory'],
+        checklist: ['Past Simple tense used consistently', 'Uses time connectors (First, Then, Suddenly)', 'Describes feelings clearly', 'Meets 110–170 words'],
+        model: 'Last Friday was our annual School Sports Day, and it was truly unforgettable. The stadium was full of excitement.\n\nIn the morning, I joined the 4x100m relay race with three best friends. At first, I felt nervous. When my teammate passed the baton, I ran fast while my classmates cheered loudly. Suddenly, I almost tripped, but I kept my balance and crossed the finish line!\n\nAlthough we came second, we smiled proudly. In the end, I realised teamwork and trying our best matter most. I will cherish this memory forever.' },
+      { id: 'w5', lang: 'eng', genre: 'Email / Letter', title: 'An Email Introducing Hong Kong',
+        prompt: 'Your overseas penfriend is visiting Hong Kong next month. Recommend two places to visit and one local food.',
+        targetMin: 110, targetMax: 170, unit: 'words',
+        outline: ['Greeting + friendly opening.', 'Recommend 2 Hong Kong places with reasons.', 'Recommend 1 local food + warm closing & sign-off.'],
+        expressions: ['cannot wait to', 'breathtaking view', 'famous for', 'must-try local snack', 'look forward to seeing you', 'Best wishes,'],
+        checklist: ['Proper greeting and closing', '2 places + 1 local food with reasons', 'Friendly welcoming tone', 'Checked spelling & punctuation'],
+        model: 'Subject: Welcome to Hong Kong!\n\nDear Alex,\n\nHow are you? I cannot wait to show you around Hong Kong next month!\n\nFirst, we should ride the Peak Tram to Victoria Peak to see the breathtaking view of Victoria Harbour. Next, let us visit Tsim Sha Tsui Promenade to watch the ferries and take fun photos.\n\nOf course, you must try our crispy egg waffles and Sunday dim sum! Please send me your arrival date soon. I am looking forward to seeing you!\n\nBest wishes,\nKatie' },
+      { id: 'w6', lang: 'eng', genre: 'Opinion', title: 'Should Primary Students Have Less Homework?',
+        prompt: 'State your opinion clearly and give two reasons with simple examples.',
+        targetMin: 110, targetMax: 170, unit: 'words',
+        outline: ['Opening: State opinion clearly.', 'Body: Reason 1 + Reason 2 with examples.', 'Conclusion: Summarise politely.'],
+        expressions: ['In my opinion,', 'First of all,', 'Moreover,', 'stay healthy', 'good balance', 'quality over quantity'],
+        checklist: ['Clear opinion in paragraph 1', '2 distinct reasons with examples', 'Uses linking words', 'Balanced, polite tone'],
+        model: 'In my opinion, primary students should have a little less homework so we can enjoy a good balance between study and rest.\n\nFirst of all, too much homework makes students tired and stressed. With less homework, we can sleep earlier and stay focused in class.\n\nMoreover, free time lets children play sports to stay healthy, read books, and chat with family.\n\nIn conclusion, quality is more important than quantity. A reasonable amount of homework helps us learn happily.' }
+    ];
+
+    const BADGES = [
+      { id: 'first-day', icon: '🌱', title: '千里之行', desc: '完成第一次 20 分鐘打卡', check: (s) => Object.values(s.dailyLog).some(d => d && d.done) },
+      { id: 'streak-3', icon: '🔥', title: '好習慣萌芽', desc: '連續打卡 3 日', check: (s) => computeStreak() >= 3 },
+      { id: 'streak-7', icon: '👑', title: '毅力之星', desc: '連續打卡 7 日', check: (s) => computeStreak() >= 7 },
+      { id: 'quiz-10', icon: '🧠', title: '解題小博士', desc: '累計答啱 10 題筆試', check: (s) => QUIZ_QUESTIONS.filter(q => s.answers[q.id] === q.answer).length >= 10 },
+      { id: 'writer', icon: '✍️', title: '小小作家', desc: '完成任何 1 篇中英文作文', check: (s) => Object.values(s.writingDone).some(Boolean) },
+      { id: 'cash-ready', icon: '💵', title: '理財小能手', desc: '累計賺過 120 積分（可換 $50）', check: (s) => s.cashLog.filter(e => e.delta > 0).reduce((a, b) => a + b.delta, 0) >= 120 }
+    ];
+
+    // Weekly schedule with Chinese guaranteed 3-4x randomly per ISO week
+    function getWeekNumber(d) {
+      const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = dt.getUTCDay() || 7;
+      dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+      return Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function getWeeklySchedule(refDate = new Date()) {
+      const wk = getWeekNumber(refDate);
+      // Randomly (deterministically per week) give Chinese either 3 or 4 days!
+      // Base 3 Chinese days: Mon, Wed, Fri (or Tue/Thu shuffled per week) + optional 4th day
+      const hash = ((refDate.getFullYear() * 37) + (wk * 13)) % 10;
+      const chiCount = hash >= 5 ? 4 : 3;
+      const candidates = [1, 2, 3, 4, 5]; // Mon-Fri
+      const pickedChi = [];
+      let seed = hash + wk * 7;
+      const pool = [...candidates];
+      while (pickedChi.length < chiCount && pool.length > 0) {
+        const idx = seed % pool.length;
+        pickedChi.push(pool.splice(idx, 1)[0]);
+        seed = (seed * 11 + 5) % 97;
+      }
+      const hasChi = (day) => pickedChi.includes(day);
+
+      return [
+        { day: 1, name: '週一', hasChi: hasChi(1), subjects: hasChi(1) ? ['chi', 'math'] : ['eng', 'math'], intCat: 'personal', isWritingDay: false, label: hasChi(1) ? '中文 ＋ 數學 ＋ 個人面試' : '英文 ＋ 數學 ＋ 個人面試' },
+        { day: 2, name: '週二', hasChi: hasChi(2), subjects: hasChi(2) ? ['chi', 'eng'] : ['eng', 'gs'], intCat: 'english', isWritingDay: false, label: hasChi(2) ? '中文 ＋ 英文 ＋ 英文面試' : '英文 ＋ 常識 ＋ 英文面試' },
+        { day: 3, name: '週三', hasChi: hasChi(3), subjects: hasChi(3) ? ['chi', 'gs'] : ['math', 'gs'], intCat: 'situation', isWritingDay: false, label: hasChi(3) ? '中文 ＋ 常識 ＋ 處境面試' : '數學 ＋ 常識 ＋ 處境面試' },
+        { day: 4, name: '週四', hasChi: hasChi(4), subjects: hasChi(4) ? ['chi', 'math'] : ['eng', 'math'], intCat: 'group', isWritingDay: false, label: hasChi(4) ? '中文 ＋ 數學 ＋ 小組討論' : '英文 ＋ 數學 ＋ 小組討論' },
+        { day: 5, name: '週五', hasChi: hasChi(5), subjects: hasChi(5) ? ['chi', 'eng'] : ['eng', 'gs'], intCat: 'english', isWritingDay: false, label: hasChi(5) ? '中文 ＋ 英文 ＋ 英文面試' : '英文 ＋ 常識 ＋ 英文面試' },
+        { day: 6, name: '週六', hasChi: false, subjects: ['chi', 'eng', 'math'], intCat: 'all', isWritingDay: true, label: '作文日（30分鐘）＋ 錯題重溫' },
+        { day: 0, name: '週日', hasChi: false, subjects: ['gs'], intCat: 'all', isWritingDay: false, label: '輕鬆溫習 ＋ 睇下週目標（休息叉電）' }
+      ];
+    }
+
+    function getDateKey(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDaySeed(dateKey) {
+      let s = 0;
+      for (let i = 0; i < dateKey.length; i++) s += dateKey.charCodeAt(i) * (i + 3);
+      return s;
+    }
+
+    function defaultState() {
+      return {
+        activeTab: 'daily',
+        soundOn: true,
+        parentPin: '8888',
+        subjectFilter: 'all',
+        quizIdx: 0,
+        answers: {},
+        awardedQuizPts: {},
+        savedQuiz: {},
+        quizElapsed: 0,
+        intCat: 'all',
+        selectedIntId: 'i1',
+        intDone: {},
+        intDrafts: {},
+        intChecks: {},
+        intChats: {}, // { iId: [ { role: 'ai'|'kid', text, tag? } ] }
+        dailyLog: {}, // { 'YYYY-MM-DD': { done: bool, note: '' } }
+        dailyOffset: 0,
+        dailyTimerMins: 20, // 20 default, or 30 on writing day
+        writingLang: 'all',
+        selectedWritingId: 'w1',
+        writingDrafts: {},
+        writingDone: {},
+        writingChecks: {},
+        writingTimerMins: 30,
+        gameLog: [], // gaming minutes ledger
+        cashLog: [], // cash points ledger (120 pts = HK$50)
+        cashRedeemedCount: 0,
+        penaltyMins: 10,
+        highTierMins: 10, // 10 (default) or 15; 100 doubles it
+        scoreLog: [], // { date, score, gameDelta, cashDelta }
+        unlockedBadges: {}
+      };
+    }
+
+    function loadState() {
+      const def = defaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_KEY);
+        if (!raw) return def;
+        const p = JSON.parse(raw);
+        return {
+          ...def,
+          ...p,
+          parentPin: (typeof p.parentPin === 'string' && /^\d{4}$/.test(p.parentPin)) ? p.parentPin : '8888',
+          penaltyMins: [5, 10, 15].includes(Number(p.penaltyMins)) ? Number(p.penaltyMins) : 10,
+          highTierMins: [10, 15].includes(Number(p.highTierMins)) ? Number(p.highTierMins) : 10,
+          dailyTimerMins: [15, 20, 30].includes(Number(p.dailyTimerMins)) ? Number(p.dailyTimerMins) : 20,
+          writingTimerMins: [15, 20, 30].includes(Number(p.writingTimerMins)) ? Number(p.writingTimerMins) : 30,
+          gameLog: Array.isArray(p.gameLog) ? p.gameLog : (Array.isArray(p.rewardLog) ? p.rewardLog : []),
+          cashLog: Array.isArray(p.cashLog) ? p.cashLog : [],
+          scoreLog: Array.isArray(p.scoreLog) ? p.scoreLog : [],
+          answers: p.answers || {},
+          awardedQuizPts: p.awardedQuizPts || {},
+          savedQuiz: p.savedQuiz || {},
+          intDone: p.intDone || {},
+          intDrafts: p.intDrafts || {},
+          intChecks: p.intChecks || {},
+          intChats: p.intChats || {},
+          dailyLog: p.dailyLog || {},
+          writingDrafts: p.writingDrafts || {},
+          writingDone: p.writingDone || {},
+          writingChecks: p.writingChecks || {},
+          unlockedBadges: p.unlockedBadges || {}
+        };
+      } catch (e) { return def; }
+    }
+
+    let state = loadState();
+    let parentUnlocked = false; // ALWAYS resets to locked on page reload for kid safety!
+    let pinCallback = null;
+    let pinBuffer = '';
+
+    let dailyTimerHandle = null;
+    let dailyRemain = state.dailyTimerMins * 60;
+    let dailyRunning = false;
+
+    let writingTimerHandle = null;
+    let writingRemain = state.writingTimerMins * 60;
+    let writingRunning = false;
+
+    let quizTimerHandle = null;
+    let showWritingOutline = true;
+    let showWritingExpr = true;
+    let showWritingModel = false;
+    let showIntFramework = true;
+    let showIntModel = false;
+
+    let recognition = null;
+    let isListening = false;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    /* ---------------- SOUND & CELEBRATION ---------------- */
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === 'ok') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.start(now); osc.stop(now + 0.37);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          [523, 659, 784, 1046].forEach((f, i) => osc.frequency.setValueAtTime(f, now + i * 0.09));
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.56);
+        } else if (type === 'bad') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.setValueAtTime(190, now + 0.12);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.29);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now); osc.stop(now + 0.21);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      const colors = ['#2563eb', '#16a34a', '#f59e0b', '#ec4899', '#0ea5e9', '#a855f7'];
+      for (let i = 0; i < 36; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = (Math.random() * 100) + '%';
+        p.style.backgroundColor = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.45) + 's';
+        p.style.transform = `rotate(${Math.random() * 360}deg)`;
+        layer.appendChild(p);
+        setTimeout(() => p.remove(), 2400);
+      }
+    }
+
+    let toastHandle = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastHandle) clearTimeout(toastHandle);
+      toastHandle = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    /* ---------------- BALANCES, XP, BADGES, STREAK ---------------- */
+    function getGameBalance() { return state.gameLog.reduce((s, e) => s + (Number(e.delta) || 0), 0); }
+    function getCashPoints() { return Math.max(0, state.cashLog.reduce((s, e) => s + (Number(e.delta) || 0), 0)); }
+
+    function addGameLog(delta, reason, customId) {
+      const id = customId || (`g-${Date.now()}-${Math.floor(Math.random() * 999)}`);
+      if (state.gameLog.some(e => e.id === id)) return;
+      state.gameLog.unshift({ id, date: getDateKey(), delta: Number(delta), reason });
+      if (state.gameLog.length > 80) state.gameLog = state.gameLog.slice(0, 80);
+    }
+
+    function addCashLog(delta, reason, customId) {
+      const id = customId || (`c-${Date.now()}-${Math.floor(Math.random() * 999)}`);
+      if (state.cashLog.some(e => e.id === id)) return;
+      state.cashLog.unshift({ id, date: getDateKey(), delta: Number(delta), reason });
+      if (state.cashLog.length > 80) state.cashLog = state.cashLog.slice(0, 80);
+    }
+
+    function computeStreak() {
+      let streak = 0;
+      const cur = new Date(); cur.setHours(0, 0, 0, 0);
+      const todayKey = getDateKey(cur);
+      if (!(state.dailyLog[todayKey] && state.dailyLog[todayKey].done)) cur.setDate(cur.getDate() - 1);
+      while (true) {
+        const k = getDateKey(cur);
+        if (state.dailyLog[k] && state.dailyLog[k].done) { streak++; cur.setDate(cur.getDate() - 1); }
+        else break;
+      }
+      return streak;
+    }
+
+    function computeXP() {
+      const correctQ = QUIZ_QUESTIONS.filter(q => state.answers[q.id] === q.answer).length;
+      const doneInt = Object.values(state.intDone).filter(Boolean).length;
+      const doneWrite = Object.values(state.writingDone).filter(Boolean).length;
+      const doneDays = Object.values(state.dailyLog).filter(d => d && d.done).length;
+      return correctQ * 10 + doneInt * 20 + doneWrite * 40 + doneDays * 25;
+    }
+
+    function getRank(xp) {
+      let rank = RANKS[0];
+      for (const r of RANKS) if (xp >= r.minXp) rank = r;
+      return rank;
+    }
+
+    function checkNewBadges() {
+      let unlockedAny = false;
+      for (const b of BADGES) {
+        if (!state.unlockedBadges[b.id] && b.check(state)) {
+          state.unlockedBadges[b.id] = getDateKey();
+          unlockedAny = true;
+          showToast(`🎉 解鎖新徽章：${b.icon} ${b.title}！`);
+        }
+      }
+      if (unlockedAny) { playTone('win'); launchConfetti(); saveState(); }
+    }
+
+    function settleCompositeScore(dateKey, rawScore) {
+      const score = Math.max(0, Math.min(100, Math.round(Number(rawScore))));
+      const gId = `score-g-${dateKey}`;
+      const cId = `score-c-${dateKey}`;
+      state.gameLog = state.gameLog.filter(e => e.id !== gId);
+      state.cashLog = state.cashLog.filter(e => e.id !== cId);
+      state.scoreLog = state.scoreLog.filter(s => s.date !== dateKey);
+
+      const pen = Number(state.penaltyMins) || 10;
+      const high = Number(state.highTierMins) || 10;
+      let gameDelta = 10, cashDelta = 10, reason = `綜合評分 ${score} 分（80–95）`;
+      if (score === 100) {
+        gameDelta = high * 2; cashDelta = 25; reason = `綜合評分 100 分滿分！雙倍打機時間`;
+      } else if (score > 95) {
+        gameDelta = high; cashDelta = 15; reason = `綜合評分 ${score} 分（>95 優異）`;
+      } else if (score < 80) {
+        gameDelta = -pen; cashDelta = -5; reason = `綜合評分 ${score} 分（<80 需加油）`;
+      }
+
+      addGameLog(gameDelta, reason, gId);
+      addCashLog(cashDelta, reason, cId);
+      state.scoreLog.unshift({ date: dateKey, score, gameDelta, cashDelta });
+      if (state.scoreLog.length > 60) state.scoreLog = state.scoreLog.slice(0, 60);
+      if (score >= 96) { playTone('win'); launchConfetti(); }
+      else if (score >= 80) playTone('ok');
+      else playTone('bad');
+      saveState();
+      checkNewBadges();
+      return { score, gameDelta, cashDelta };
+    }
+
+    /* ---------------- PARENT PIN LOCK ---------------- */
+    function requireParent(callback, reasonText) {
+      if (parentUnlocked) { callback(); return; }
+      pinCallback = callback;
+      pinBuffer = '';
+      document.getElementById('pin-subtitle').textContent = reasonText || '呢項屬於家長功能，請輸入 4 位家長 PIN 碼授權（預設：8888）。';
+      document.getElementById('pin-error').classList.add('hidden');
+      updatePinDots();
+      document.getElementById('pin-modal').classList.remove('hidden');
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      dots.forEach((d, i) => d.classList.toggle('filled', i < pinBuffer.length));
+    }
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.add('hidden');
+      pinBuffer = '';
+      pinCallback = null;
+    }
+
+    function handlePinKey(key) {
+      const errEl = document.getElementById('pin-error');
+      errEl.classList.add('hidden');
+      if (key === 'clear') pinBuffer = '';
+      else if (key === 'back') pinBuffer = pinBuffer.slice(0, -1);
+      else if (pinBuffer.length < 4) pinBuffer += key;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        if (pinBuffer === state.parentPin) {
+          parentUnlocked = true;
+          playTone('ok');
+          const cb = pinCallback;
+          closePinModal();
+          updateHeader();
+          showToast('🔓 家長模式已解鎖（重新整理會自動上鎖）');
+          if (cb) cb();
+          else switchTab(state.activeTab);
+        } else {
+          playTone('bad');
+          errEl.textContent = 'PIN 碼唔啱，請再試一次！';
+          errEl.classList.remove('hidden');
+          pinBuffer = '';
+          updatePinDots();
+        }
+      }
+    }
+
+    /* ---------------- HEADER & RULES STRIP ---------------- */
+    function updateHeader() {
+      const xp = computeXP();
+      const rank = getRank(xp);
+      const streak = computeStreak();
+      const gBal = getGameBalance();
+      const cPts = getCashPoints();
+      const high = Number(state.highTierMins) || 10;
+      const pen = Number(state.penaltyMins) || 10;
+
+      document.getElementById('hdr-rank-badge').textContent = rank.title;
+      document.getElementById('hdr-streak').textContent = `${streak} 日`;
+      const gEl = document.getElementById('hdr-game-bal');
+      gEl.textContent = `${gBal} 分鐘`;
+      gEl.style.color = gBal < 0 ? 'var(--error)' : 'var(--success)';
+      document.getElementById('hdr-cash-pts').textContent = `${cPts} / 120 積分`;
+      document.getElementById('hdr-xp').textContent = `${xp} XP`;
+
+      const lockBtn = document.getElementById('parent-lock-btn');
+      if (parentUnlocked) {
+        lockBtn.textContent = '🔓 家長已解鎖（按此上鎖）';
+        lockBtn.className = 'btn btn-sm b-success tint-success';
+        lockBtn.style.color = 'var(--success)';
+      } else {
+        lockBtn.textContent = '🔒 家長未解鎖';
+        lockBtn.className = 'btn btn-sm';
+        lockBtn.style.color = 'var(--foreground)';
+      }
+
+      document.getElementById('sound-toggle-btn').textContent = state.soundOn ? '🔊 音效開' : '🔇 靜音';
+
+      document.getElementById('front-rules-strip').innerHTML = `
+        <div class="card-soft tint-error" style="padding:8px 10px;border:1px solid color-mix(in srgb,var(--error) 35%,transparent)">
+          <div class="text-xs font-bold" style="color:var(--error)">&lt; 80 分</div>
+          <div class="text-xs">扣 ${pen} 分鐘・−5 積分</div>
+        </div>
+        <div class="card-soft" style="padding:8px 10px;border:1px solid var(--border)">
+          <div class="text-xs font-bold">80–95 分</div>
+          <div class="text-xs">打機 +10 分・+10 積分</div>
+        </div>
+        <div class="card-soft tint-success" style="padding:8px 10px;border:1px solid color-mix(in srgb,var(--success) 35%,transparent)">
+          <div class="text-xs font-bold" style="color:var(--success)">96–99 分</div>
+          <div class="text-xs">打機 +${high} 分・+15 積分</div>
+        </div>
+        <div class="card-soft tint-warning" style="padding:8px 10px;border:1px solid color-mix(in srgb,var(--warning) 45%,transparent)">
+          <div class="text-xs font-bold" style="color:var(--warning)">100 分滿分！</div>
+          <div class="text-xs">雙倍 +${high * 2} 分・+25 積分</div>
+        </div>
+        <div class="card-soft tint-primary" style="padding:8px 10px;border:1px solid color-mix(in srgb,var(--primary) 35%,transparent)">
+          <div class="text-xs font-bold" style="color:var(--primary)">💵 現金目標</div>
+          <div class="text-xs">120 積分 ＝ HK$50</div>
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['daily', 'quiz', 'interview', 'writing', 'rewards', 'parent'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== tab);
+      });
+      updateHeader();
+      if (tab === 'daily') renderDaily();
+      if (tab === 'quiz') renderQuiz();
+      if (tab === 'interview') renderInterview();
+      if (tab === 'writing') renderWriting();
+      if (tab === 'rewards') renderRewards();
+      if (tab === 'parent') renderParent();
+    }
+
+    /* ---------------- TODAY MISSION ---------------- */
+    function getTodayMission() {
+      const today = new Date();
+      const dateKey = getDateKey(today);
+      const schedule = getWeeklySchedule(today);
+      const plan = schedule.find(p => p.day === today.getDay()) || schedule[0];
+      const seed = getDaySeed(dateKey) + (state.dailyOffset || 0);
+
+      const pickFrom = (subj, offset) => {
+        const pool = QUIZ_QUESTIONS.filter(q => q.subject === subj);
+        const unans = pool.filter(q => state.answers[q.id] === undefined);
+        const src = unans.length > 0 ? unans : pool;
+        return src[(seed + offset) % src.length];
+      };
+
+      const quizItems = plan.subjects.map((s, idx) => pickFrom(s, idx));
+      const intPool = plan.intCat === 'all' ? INTERVIEW_QUESTIONS : INTERVIEW_QUESTIONS.filter(i => i.category === plan.intCat);
+      const undone = intPool.filter(i => !state.intDone[i.id]);
+      const intItem = (undone.length > 0 ? undone : intPool)[seed % (undone.length > 0 ? undone.length : intPool.length)];
+      const wPool = WRITING_PROMPTS;
+      const wItem = wPool[seed % wPool.length];
+      const chiCount = schedule.filter(d => d.hasChi).length;
+      return { dateKey, schedule, plan, chiCount, quizItems, intItem, wItem, quote: DAILY_QUOTES[seed % DAILY_QUOTES.length] };
+    }
+
+    /* ---------------- TAB 1: DAILY 20 MIN ---------------- */
+    function stopDailyTimer() {
+      if (dailyTimerHandle) { clearInterval(dailyTimerHandle); dailyTimerHandle = null; }
+      dailyRunning = false;
+    }
+
+    function updateDailyTimerUI() {
+      const val = document.getElementById('daily-timer-val');
+      const bar = document.getElementById('daily-timer-bar');
+      const lbl = document.getElementById('daily-phase-lbl');
+      const btn = document.getElementById('daily-timer-start');
+      if (!val || !bar || !lbl || !btn) return;
+      const total = state.dailyTimerMins * 60;
+      const elapsed = total - dailyRemain;
+      val.textContent = formatMMSS(dailyRemain);
+      bar.style.width = `${Math.min(100, Math.max(0, (elapsed / total) * 100))}%`;
+      if (dailyRemain === 0) {
+        lbl.textContent = `🎉 ${state.dailyTimerMins} 分鐘完成！記得寫句覆盤並打卡賺 +5 積分`;
+        bar.style.backgroundColor = 'var(--success)';
+        btn.textContent = '再計一次';
+      } else if (state.dailyTimerMins === 30) {
+        lbl.textContent = elapsed < 5 * 60 ? '作文日 · 0–5m 審題構思大綱' : elapsed < 25 * 60 ? '作文日 · 5–25m 專心寫作' : '作文日 · 25–30m 檢查字數標點';
+        bar.style.backgroundColor = elapsed < 25 * 60 ? 'var(--primary)' : 'var(--warning)';
+        btn.textContent = dailyRunning ? '暫停' : (elapsed > 0 ? '繼續' : '開始 30 分鐘');
+      } else {
+        lbl.textContent = elapsed < 7 * 60 ? '0–7 分鐘 · 各科筆試熱身' : elapsed < 16 * 60 ? '7–16 分鐘 · AI 雙向面試對答' : '16–20 分鐘 · 覆盤打卡＋領積分';
+        bar.style.backgroundColor = elapsed < 7 * 60 ? 'var(--primary)' : elapsed < 16 * 60 ? 'var(--chart-2)' : 'var(--warning)';
+        btn.textContent = dailyRunning ? '暫停' : (elapsed > 0 ? '繼續' : `開始 ${state.dailyTimerMins} 分鐘`);
+      }
+    }
+
+    function renderDaily() {
+      const m = getTodayMission();
+      const todayLog = state.dailyLog[m.dateKey] || { done: false, note: '' };
+      const qDone = m.quizItems.filter(q => state.answers[q.id] !== undefined).length;
+      const cPts = getCashPoints();
+      const cashPct = Math.min(100, Math.round((cPts / 120) * 100));
+      const todayScore = state.scoreLog.find(s => s.date === m.dateKey);
+
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      const diffToMon = now.getDay() === 0 ? -6 : 1 - now.getDay();
+      const mon = new Date(now); mon.setDate(now.getDate() + diffToMon);
+
+      const el = document.getElementById('tab-daily');
+      el.innerHTML = `
+        <!-- Daily Timer & Mission Header -->
+        <div class="card space-y-3">
+          <div class="between" style="align-items:flex-start">
+            <div class="space-y-1 min-w-0" style="flex:1 1 280px">
+              <div class="row">
+                <span class="badge tint-primary" style="color:var(--primary)">${m.plan.name} · ${m.dateKey}</span>
+                ${m.plan.hasChi ? '<span class="badge tint-warning" style="color:var(--warning)">📖 今日有中文課！</span>' : ''}
+                ${m.plan.isWritingDay ? '<span class="badge tint-accent" style="color:var(--accent)">✍️ 今日作文日（30分）</span>' : ''}
+              </div>
+              <h2 class="text-lg font-bold" style="margin:4px 0 0">${escapeHtml(m.plan.label)}</h2>
+              <p class="text-xs muted" style="margin:0">${escapeHtml(m.quote)}</p>
+            </div>
+            <div class="card-soft" style="text-align:center;min-width:118px">
+              <div class="text-xs muted">剩餘時間</div>
+              <div id="daily-timer-val" class="text-2xl font-bold tabular">${formatMMSS(dailyRemain)}</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div id="daily-phase-lbl" class="text-xs font-semibold muted"></div>
+            <div class="progress-track" style="height:11px"><div id="daily-timer-bar" class="progress-fill" style="width:0%"></div></div>
+          </div>
+
+          <div class="between">
+            <div class="row">
+              <button id="daily-timer-start" class="btn btn-primary">開始 ${state.dailyTimerMins} 分鐘</button>
+              <button id="daily-timer-reset" class="btn">重設</button>
+              <button data-dmode="20" class="pill-btn ${state.dailyTimerMins === 20 ? 'active' : ''}">一般 20 分</button>
+              <button data-dmode="30" class="pill-btn ${state.dailyTimerMins === 30 ? 'active' : ''}">作文 30 分</button>
+            </div>
+            <button id="daily-shuffle" class="btn btn-sm">🎲 換一組題目</button>
+          </div>
+        </div>
+
+        <!-- 3-Step Mission Cards -->
+        <div class="grid-3">
+          <div class="card space-y-3" style="display:flex;flex-direction:column">
+            <div class="between">
+              <span class="badge tint-primary" style="color:var(--primary)">第 1 步 · 筆試熱身</span>
+              <span class="text-xs font-bold tabular">${qDone} / ${m.quizItems.length}</span>
+            </div>
+            <div class="space-y-2" style="flex:1">
+              ${m.quizItems.map(q => {
+                const ans = state.answers[q.id];
+                const isDone = ans !== undefined;
+                const ok = ans === q.answer;
+                return `<button class="list-item ${isDone ? (ok ? 'b-success tint-success' : 'b-error tint-error') : ''}" data-dq="${q.id}">
+                  <div class="between" style="flex-wrap:nowrap">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold">${SUBJECT_META[q.subject].icon} ${SUBJECT_META[q.subject].label} · ${escapeHtml(q.type)}</div>
+                      <div class="text-xs muted truncate">${escapeHtml(q.question)}</div>
+                    </div>
+                    <span class="text-xs font-bold" style="color:${isDone ? (ok ? 'var(--success)' : 'var(--error)') : 'var(--primary)'};flex-shrink:0">${isDone ? (ok ? '✓ +2分' : '重睇') : '去做 →'}</span>
+                  </div>
+                </button>`;
+              }).join('')}
+            </div>
+            ${m.plan.isWritingDay ? `<button id="daily-go-write" class="btn btn-sm w-full" style="border-color:var(--accent);color:var(--accent)">✍️ 今日作文：${escapeHtml(m.wItem.title)}（30分）</button>` : ''}
+          </div>
+
+          <div class="card space-y-3" style="display:flex;flex-direction:column">
+            <div class="between">
+              <span class="badge tint-accent" style="color:var(--accent)">第 2 步 · 雙向 AI 面試</span>
+              <span class="text-xs font-bold" style="color:${state.intDone[m.intItem.id] ? 'var(--success)' : 'var(--muted-foreground)'}">${state.intDone[m.intItem.id] ? '已練 ✓' : '待練習'}</span>
+            </div>
+            <div class="card-soft" style="flex:1">
+              <div class="row" style="margin-bottom:6px">
+                <span class="badge" style="background:var(--card);border:1px solid var(--border)">${escapeHtml(m.intItem.lang)}</span>
+                <span class="text-xs muted">${INT_CAT_META[m.intItem.category].label}</span>
+              </div>
+              <div class="text-sm font-bold">${escapeHtml(m.intItem.title)}</div>
+              <p class="text-xs muted" style="margin:6px 0 0;line-height:1.5">${escapeHtml(m.intItem.prompt)}</p>
+            </div>
+            <button id="daily-go-int" class="btn btn-primary w-full">💬 開始同 AI 考官對答 →</button>
+          </div>
+
+          <div class="card space-y-3" style="display:flex;flex-direction:column">
+            <div class="between">
+              <span class="badge tint-warning" style="color:var(--warning)">第 3 步 · 覆盤打卡</span>
+              <span class="text-xs font-bold" style="color:${todayLog.done ? 'var(--success)' : 'var(--muted-foreground)'}">${todayLog.done ? '已打卡 ✓' : '待打卡'}</span>
+            </div>
+            <textarea id="daily-note" class="field" rows="4" style="flex:1;resize:none" placeholder="寫低今日學到最重要嘅 1 樣嘢（例：look forward to 要加 ing！）"></textarea>
+            <button id="daily-checkin-btn" class="btn w-full ${todayLog.done ? 'b-success tint-success' : 'btn-success'}" style="${todayLog.done ? 'color:var(--success)' : ''}">
+              ${todayLog.done ? '✓ 今日已完成（已獲 +5 現金積分）' : '完成打卡，領取 +5 現金積分！'}
+            </button>
+          </div>
+        </div>
+
+        <!-- Cash Progress + Today Settlement Status -->
+        <div class="grid-2">
+          <div class="card space-y-3">
+            <div class="between">
+              <h3 class="text-base font-bold" style="margin:0">💵 HK$50 現金儲蓄進度</h3>
+              <span class="text-xs font-bold tabular" style="color:var(--warning)">${cPts} / 120 積分</span>
+            </div>
+            <div class="progress-track" style="height:12px"><div class="progress-fill" style="width:${cashPct}%;background-color:var(--warning)"></div></div>
+            <p class="text-xs muted" style="margin:0">
+              ${cPts >= 120 ? '🎉 夠分啦！快啲叫家長解鎖兌換 <strong>HK$50 現金</strong>！' : `仲差 <strong>${120 - cPts} 積分</strong>就可以請家長兌換 <strong>HK$50 現金</strong>！`}
+            </p>
+            <div class="divider between">
+              <span class="text-xs">${todayScore ? `今日評分：<strong>${todayScore.score} 分</strong>（打機 ${todayScore.gameDelta >= 0 ? '+' : ''}${todayScore.gameDelta} 分鐘）` : '今日尚未由家長結算綜合評分'}</span>
+              <button id="daily-go-parent" class="btn btn-sm">${parentUnlocked ? '⚙️ 家長結算評分' : '🔒 請家長評分'}</button>
+            </div>
+          </div>
+
+          <div class="card space-y-3">
+            <div class="between">
+              <h3 class="text-base font-bold" style="margin:0">📅 本週課程（中文隨機出現 ${m.chiCount} 次）</h3>
+              <span class="text-xs muted tabular">連續 ${computeStreak()} 日</span>
+            </div>
+            <div class="week-grid">
+              ${m.schedule.map((s, idx) => {
+                const d = new Date(mon); d.setDate(mon.getDate() + idx);
+                const k = getDateKey(d);
+                const done = !!(state.dailyLog[k] && state.dailyLog[k].done);
+                const isToday = k === m.dateKey;
+                return `<div class="card-soft ${done ? 'tint-success' : isToday ? 'tint-primary' : ''}" style="padding:8px 4px;text-align:center;border:1px solid ${done ? 'var(--success)' : isToday ? 'var(--primary)' : 'var(--border)'}">
+                  <div class="text-xs ${isToday ? 'font-bold' : 'muted'}">${s.name}</div>
+                  <div class="text-sm font-bold" style="margin:2px 0;color:${done ? 'var(--success)' : 'var(--foreground)'}">${done ? '✓' : d.getDate()}</div>
+                  <div class="text-xs">${s.isWritingDay ? '✍️' : s.hasChi ? '📖' : '•'}</div>
+                </div>`;
+              }).join('')}
+            </div>
+            <p class="text-xs muted" style="margin:0">📖 = 有中文課（每週自動隨機 3–4 次） · ✍️ = 30 分鐘作文日 · 每天都會輪流溫中英數常！</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('daily-note').value = todayLog.note || '';
+      document.getElementById('daily-note').oninput = (e) => {
+        if (!state.dailyLog[m.dateKey]) state.dailyLog[m.dateKey] = { done: false, note: '' };
+        state.dailyLog[m.dateKey].note = e.target.value;
+        saveState();
+      };
+      document.getElementById('daily-timer-start').onclick = () => {
+        if (dailyRemain === 0) dailyRemain = state.dailyTimerMins * 60;
+        if (dailyRunning) stopDailyTimer();
+        else {
+          dailyRunning = true;
+          dailyTimerHandle = setInterval(() => {
+            if (dailyRemain > 0) { dailyRemain--; updateDailyTimerUI(); }
+            else { stopDailyTimer(); playTone('win'); launchConfetti(); updateDailyTimerUI(); }
+          }, 1000);
+        }
+        updateDailyTimerUI();
+      };
+      document.getElementById('daily-timer-reset').onclick = () => { stopDailyTimer(); dailyRemain = state.dailyTimerMins * 60; updateDailyTimerUI(); };
+      el.querySelectorAll('[data-dmode]').forEach(btn => {
+        btn.onclick = () => {
+          stopDailyTimer();
+          state.dailyTimerMins = Number(btn.dataset.dmode);
+          dailyRemain = state.dailyTimerMins * 60;
+          saveState();
+          renderDaily();
+        };
+      });
+      document.getElementById('daily-shuffle').onclick = () => { state.dailyOffset = (state.dailyOffset || 0) + 1; saveState(); renderDaily(); };
+      el.querySelectorAll('[data-dq]').forEach(btn => {
+        btn.onclick = () => { state.subjectFilter = 'all'; state.quizIdx = QUIZ_QUESTIONS.findIndex(q => q.id === btn.dataset.dq); switchTab('quiz'); };
+      });
+      const goW = document.getElementById('daily-go-write');
+      if (goW) goW.onclick = () => { state.selectedWritingId = m.wItem.id; switchTab('writing'); };
+      document.getElementById('daily-go-int').onclick = () => { state.intCat = 'all'; state.selectedIntId = m.intItem.id; switchTab('interview'); };
+      document.getElementById('daily-go-parent').onclick = () => switchTab('parent');
+      document.getElementById('daily-checkin-btn').onclick = () => {
+        if (!state.dailyLog[m.dateKey]) state.dailyLog[m.dateKey] = { done: false, note: '' };
+        const next = !state.dailyLog[m.dateKey].done;
+        state.dailyLog[m.dateKey].done = next;
+        const cid = `checkin-${m.dateKey}`;
+        if (next) { addCashLog(5, `完成 ${m.dateKey} 每日打卡`, cid); playTone('win'); launchConfetti(); }
+        else state.cashLog = state.cashLog.filter(e => e.id !== cid);
+        saveState();
+        checkNewBadges();
+        updateHeader();
+        renderDaily();
+      };
+      updateDailyTimerUI();
+    }
+
+    /* ---------------- TAB 2: QUIZ (34 ITEMS) ---------------- */
+    function getFilteredQuiz() {
+      if (state.subjectFilter === 'all') return QUIZ_QUESTIONS;
+      if (state.subjectFilter === 'wrong') return QUIZ_QUESTIONS.filter(q => state.answers[q.id] !== undefined && state.answers[q.id] !== q.answer);
+      if (state.subjectFilter === 'saved') return QUIZ_QUESTIONS.filter(q => !!state.savedQuiz[q.id]);
+      return QUIZ_QUESTIONS.filter(q => q.subject === state.subjectFilter);
+    }
+
+    function renderQuiz() {
+      const list = getFilteredQuiz();
+      const wrongCount = QUIZ_QUESTIONS.filter(q => state.answers[q.id] !== undefined && state.answers[q.id] !== q.answer).length;
+      const savedCount = QUIZ_QUESTIONS.filter(q => !!state.savedQuiz[q.id]).length;
+      const answeredTotal = QUIZ_QUESTIONS.filter(q => state.answers[q.id] !== undefined).length;
+      const correctTotal = QUIZ_QUESTIONS.filter(q => state.answers[q.id] === q.answer).length;
+
+      const el = document.getElementById('tab-quiz');
+      if (state.quizIdx >= list.length) state.quizIdx = 0;
+
+      const filtersHtml = `
+        <div class="card space-y-3">
+          <div class="between">
+            <div class="tab-strip">
+              <button data-subj="all" class="pill-btn ${state.subjectFilter === 'all' ? 'active' : ''}">全部 (34)</button>
+              <button data-subj="chi" class="pill-btn ${state.subjectFilter === 'chi' ? 'active' : ''}">📖 中文 (12)</button>
+              <button data-subj="eng" class="pill-btn ${state.subjectFilter === 'eng' ? 'active' : ''}">🔤 英文 (8)</button>
+              <button data-subj="math" class="pill-btn ${state.subjectFilter === 'math' ? 'active' : ''}">🧮 數學 (8)</button>
+              <button data-subj="gs" class="pill-btn ${state.subjectFilter === 'gs' ? 'active' : ''}">🌏 常識科學 (6)</button>
+              <button data-subj="wrong" class="pill-btn ${state.subjectFilter === 'wrong' ? 'active' : ''}">錯題 (${wrongCount})</button>
+              <button data-subj="saved" class="pill-btn ${state.subjectFilter === 'saved' ? 'active' : ''}">標記 (${savedCount})</button>
+            </div>
+            <div class="row">
+              <span id="quiz-timer-lbl" class="badge tabular" style="background:var(--secondary)">${formatMMSS(state.quizElapsed)}</span>
+              <button id="quiz-timer-btn" class="btn btn-sm">${quizTimerHandle ? '暫停' : '計時'}</button>
+            </div>
+          </div>
+          <div class="between text-xs muted">
+            <span>已完成 ${answeredTotal} / ${QUIZ_QUESTIONS.length} 題（每首次答啱 1 題 +2 現金積分）</span>
+            <span class="tabular">正確率：${answeredTotal ? Math.round((correctTotal / answeredTotal) * 100) + '%' : '—'}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${(answeredTotal / QUIZ_QUESTIONS.length) * 100}%"></div></div>
+          <div class="row">${list.map((q, idx) => {
+            const ans = state.answers[q.id];
+            const cls = ans === undefined ? '' : (ans === q.answer ? 'ok' : 'bad');
+            return `<button class="dot-nav ${cls} ${idx === state.quizIdx ? 'cur' : ''}" data-qidx="${idx}">${idx + 1}</button>`;
+          }).join('')}</div>
+        </div>
+      `;
+
+      if (list.length === 0) {
+        el.innerHTML = filtersHtml + `<div class="card" style="text-align:center;padding:36px"><p class="muted">呢個分類暫時未有題目！</p><button id="q-back-all" class="btn btn-primary">睇返全部題目</button></div>`;
+        bindQuizFilters(el);
+        document.getElementById('q-back-all').onclick = () => { state.subjectFilter = 'all'; state.quizIdx = 0; saveState(); renderQuiz(); };
+        return;
+      }
+
+      const q = list[state.quizIdx];
+      const userAns = state.answers[q.id];
+      const isAns = userAns !== undefined;
+      const isOk = userAns === q.answer;
+      const saved = !!state.savedQuiz[q.id];
+
+      el.innerHTML = filtersHtml + `
+        <div class="card space-y-4">
+          <div class="between divider" style="border-top:0;padding-top:0">
+            <div class="row">
+              <span class="badge tint-primary" style="color:var(--primary)">${SUBJECT_META[q.subject].icon} ${SUBJECT_META[q.subject].label}</span>
+              <span class="badge" style="background:var(--secondary)">${escapeHtml(q.type)}</span>
+              <span class="text-xs muted tabular">第 ${state.quizIdx + 1} / ${list.length} 題</span>
+            </div>
+            <button id="q-save-btn" class="btn btn-sm ${saved ? 'b-warning tint-warning' : ''}" style="${saved ? 'color:var(--warning)' : ''}">${saved ? '★ 已標記' : '☆ 標記難題'}</button>
+          </div>
+          ${q.passage ? `<div class="quote-bar">${escapeHtml(q.passage)}</div>` : ''}
+          <h3 class="text-lg font-bold" style="margin:0;line-height:1.5">${escapeHtml(q.question)}</h3>
+          <div class="space-y-2">
+            ${q.options.map((opt, oi) => {
+              let cls = '';
+              let tag = '';
+              if (isAns) {
+                if (oi === q.answer) { cls = 'opt-ok'; tag = '<span class="text-xs font-bold" style="color:var(--success)">✓ 正確</span>'; }
+                else if (oi === userAns) { cls = 'opt-bad'; tag = '<span class="text-xs font-bold" style="color:var(--error)">你的選擇</span>'; }
+                else cls = 'opt-dim';
+              }
+              return `<button class="opt-btn ${cls}" data-opt="${oi}"><span>${escapeHtml(opt)}</span>${tag}</button>`;
+            }).join('')}
+          </div>
+          ${isAns ? `<div class="card-soft ${isOk ? 'tint-success' : 'tint-error'}" style="border:1px solid ${isOk ? 'var(--success)' : 'var(--error)'}">
+            <div class="text-sm font-bold" style="color:${isOk ? 'var(--success)' : 'var(--error)'}">${isOk ? '🎉 答啱咗！做得好！' : '💪 差少少，記住呢個解析！'}</div>
+            <p class="text-sm" style="margin:6px 0 0;line-height:1.55">${escapeHtml(q.explanation)}</p>
+          </div>` : ''}
+          <div class="between divider">
+            <div class="row">
+              <button id="q-prev" class="btn btn-sm" ${state.quizIdx === 0 ? 'disabled' : ''}>← 上一題</button>
+              ${isAns ? '<button id="q-retry" class="btn btn-sm">再試呢題</button>' : ''}
+            </div>
+            <button id="q-next" class="btn btn-primary btn-sm">${state.quizIdx < list.length - 1 ? '下一題 →' : '返去每日任務 →'}</button>
+          </div>
+        </div>
+      `;
+
+      bindQuizFilters(el);
+      el.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.onclick = () => {
+          const picked = Number(btn.dataset.opt);
+          state.answers[q.id] = picked;
+          if (picked === q.answer) {
+            playTone('ok');
+            if (!state.awardedQuizPts[q.id]) {
+              state.awardedQuizPts[q.id] = true;
+              addCashLog(2, `答啱 ${SUBJECT_META[q.subject].label}題（${q.type}）`, `qp-${q.id}`);
+              showToast('🎉 答啱咗！+2 現金積分');
+            }
+          } else {
+            playTone('bad');
+          }
+          saveState();
+          checkNewBadges();
+          updateHeader();
+          renderQuiz();
+        };
+      });
+      document.getElementById('q-save-btn').onclick = () => {
+        if (state.savedQuiz[q.id]) delete state.savedQuiz[q.id]; else state.savedQuiz[q.id] = true;
+        saveState(); renderQuiz();
+      };
+      document.getElementById('q-prev').onclick = () => { if (state.quizIdx > 0) { state.quizIdx--; saveState(); renderQuiz(); } };
+      const retry = document.getElementById('q-retry');
+      if (retry) retry.onclick = () => { delete state.answers[q.id]; saveState(); renderQuiz(); };
+      document.getElementById('q-next').onclick = () => {
+        if (state.quizIdx < list.length - 1) { state.quizIdx++; saveState(); renderQuiz(); }
+        else switchTab('daily');
+      };
+    }
+
+    function bindQuizFilters(el) {
+      el.querySelectorAll('[data-subj]').forEach(btn => {
+        btn.onclick = () => { state.subjectFilter = btn.dataset.subj; state.quizIdx = 0; saveState(); renderQuiz(); };
+      });
+      el.querySelectorAll('[data-qidx]').forEach(btn => {
+        btn.onclick = () => { state.quizIdx = Number(btn.dataset.qidx); saveState(); renderQuiz(); };
+      });
+      document.getElementById('quiz-timer-btn').onclick = () => {
+        if (quizTimerHandle) { clearInterval(quizTimerHandle); quizTimerHandle = null; }
+        else quizTimerHandle = setInterval(() => {
+          state.quizElapsed++;
+          const lbl = document.getElementById('quiz-timer-lbl');
+          if (lbl) lbl.textContent = formatMMSS(state.quizElapsed);
+        }, 1000);
+        renderQuiz();
+      };
+    }
+
+    /* ---------------- TAB 3: TWO-WAY INTERACTIVE AI INTERVIEW COACH ---------------- */
+    function speakText(text, lang) {
+      try {
+        if (!('speechSynthesis' in window)) { showToast('呢部裝置暫時唔支援語音朗讀'); return; }
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = lang === 'English' ? 'en-GB' : 'zh-HK';
+        utt.rate = lang === 'English' ? 0.94 : 0.98;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {}
+    }
+
+    function generateSmartExaminerReply(item, kidMsg, turnCount) {
+      const msg = (kidMsg || '').trim();
+      const lower = msg.toLowerCase();
+      const isEng = item.lang === 'English';
+
+      // 1. Kid asks to repeat / says they don't understand
+      if (/唔明|唔識|聽唔清|重複|再講|pardon|repeat|sorry|don't understand|dont understand|what do you mean/.test(lower)) {
+        return isEng
+          ? `Of course! Good manners asking politely! Let me rephrase simply: ${item.prompt} Take your time—try starting with one short sentence.`
+          : `冇問題，主動有禮貌咁問係好表現！老師慢少少再問一次：「${item.prompt}」你可以先講一個簡單諗法就得，唔使緊張！`;
+      }
+
+      // 2. Greeting only
+      if (msg.length <= 10 && /^(你好|早晨|午安|hi|hello|good morning|good afternoon)/.test(lower)) {
+        return isEng
+          ? `Hello! Nice to meet you too! Now, ${item.prompt}`
+          : `你好呀，見到你咁有禮貌好開心！咁而家我哋開始啦：${item.prompt}`;
+      }
+
+      // 3. Context-aware topic matching (NEVER irrelevant!)
+      const hasReason = /因為|所以|例子|例如|第一|第二|總結|覺得|我會|應該|because|so |for example|first|second|i think|i would|reason/.test(lower);
+      const isShort = isEng ? msg.split(/\s+/).filter(Boolean).length < 9 : msg.length < 18;
+      let feedback = '';
+      let followUp = '';
+
+      if (item.id === 'i1') {
+        const nameMatch = msg.match(/我叫([\u4e00-\u9fa5]{2,4})/);
+        const nameBit = nameMatch ? `${nameMatch[1]}同學，` : '';
+        const hobbyHit = msg.match(/游水|籃球|足球|羽毛球|睇書|閱讀|畫畫|鋼琴|音樂|跑步|下棋|編程|科學|數學|運動/);
+        followUp = hobbyHit
+          ? `${nameBit}聽到你提「${hobbyHit[0]}」好吸引！你平時點樣分配時間兼顧「${hobbyHit[0]}」同功課呢？`
+          : `${nameBit}老師想了解多啲：除咗你啱啱講嗰啲，你有冇一項最自豪嘅課外活動或者興趣？`;
+      } else if (item.id === 'i2') {
+        const featHit = msg.match(/stem|創科|機械人|戲劇|英文|音樂|體育|開放日|師兄|師姐|關愛|氣氛|全人|圖書館/);
+        followUp = featHit
+          ? `你提到貴校嘅「${featHit[0]}」，睇得出你有做過功課！如果升中後你入到嚟，最想參加邊個學會或者做咩服務？`
+          : `多謝你嘅答案！可唔可以再具體講一講，本校有邊一項特色（例如創科、英文或者校園氣氛）最吸引你？`;
+      } else if (item.id === 'i3') {
+        const learnHit = /學到|檢討|改善|練習|冷靜|下次|明白|堅持/.test(msg);
+        followUp = learnHit
+          ? `你識得檢討同搵方法改善，呢個態度好值得讚！如果升上中學再遇到類似困難，你會第一時間點面對？`
+          : `明白你當時一定唔好受。老師好想聽下，你最後用咗咩方法重新振作，或者喺呢件事學到咩？`;
+      } else if (item.id === 'i4') {
+        if (/唔理|扮睇唔到|幫佢|唔話|隱瞞/.test(msg)) {
+          feedback = '小心少少呀：雖然重視友情，但包庇作弊其實會害咗朋友同破壞公平。';
+          followUp = '如果唔係包庇佢，又唔想令佢當場尷尬，你覺得可以點樣分步驟勸佢或者同老師講？';
+        } else if (/私下|勸|傾|自首|坦白/.test(msg) && /老師/.test(msg)) {
+          feedback = '🌟 非常成熟！你兼顧咗「誠信原則」同「朋友感受」，步驟好清晰！';
+          followUp = '追問多一句：萬一佢因為你話俾老師知而嬲咗你，你會點回應佢？';
+        } else if (/老師/.test(msg)) {
+          feedback = '做得啱，堅持誠信好重要。';
+          followUp = '你會即場話俾老師知，定係考試後先私下勸佢自首呢？點解？';
+        } else {
+          followUp = '你咁諗好有同理心！咁如果佢聽完你勸都唔肯改，你最後會唔會話俾老師知？';
+        }
+      } else if (item.id === 'i5') {
+        if (/好|方便|幫手|解釋|學/.test(msg) && /壞|依賴|抄|錯|思考/.test(msg)) {
+          feedback = '🌟 你能從正反兩面分析，思考好全面，非常貼合升中面試要求！';
+          followUp = '咁你覺得同學平時應該守咩原則，先可以善用 AI 而唔會變懶？';
+        } else if (/好|方便|幫手/.test(msg)) {
+          followUp = '講得好！不過凡事有兩面，你覺得如果學生太依賴 AI 會有咩壞處？';
+        } else if (/壞|抄|錯|懶|依賴/.test(msg)) {
+          followUp = '呢個提醒好重要！咁有咩情況下你覺得用 AI 其實係可以幫到學習嘅？';
+        } else {
+          followUp = '可唔可以舉一個你平時（或者身邊同學）用 AI 幫手學習嘅具體例子？';
+        }
+      } else if (item.id === 'i6') {
+        if (/溝通|傾|問|關心|拆細|分工|頂住|後備/.test(msg)) {
+          feedback = '🌟 表現好冷靜，識得先溝通同安排後備方案，有隊長風範！';
+          followUp = '經過呢件事，如果下次再做分組專題，你會點樣喺第一日預防同樣情況？';
+        } else if (/告狀|話老師|鬧|發脾氣/.test(msg)) {
+          feedback = '老師明白你一定好心急！不過如果一嚟就發脾氣或者告狀，組員可能會抗拒。';
+          followUp = '喺通知老師之前，你可以先做邊一步去同組員溝通呢？';
+        } else {
+          followUp = '仲有三日就交功課啦，如果聯絡佢之後佢話「唔識做」，你會點分配任務俾佢？';
+        }
+      } else if (item.id === 'i7') {
+        const hobby = lower.match(/reading|books|swimming|badminton|basketball|football|piano|music|drawing|art|chess|coding|maths|science/);
+        followUp = hobby
+          ? `That's wonderful! You mentioned "${hobby[0]}"—why do you enjoy it, and what have you learned from it?`
+          : `Nice introduction! Could you tell me one hobby you love and explain why using "because"?`;
+      } else if (item.id === 'i8') {
+        followUp = /if |would |could /.test(lower)
+          ? `Great use of conditional grammar! How would that change help students feel happier or learn better?`
+          : `Good idea! Try answering again with a complete sentence: "If I could change one thing, I would..."`;
+      } else if (item.id === 'i9') {
+        followUp = /mom|mum|mother|dad|father|grandma|grandmother|grandpa|teacher|friend|coach/.test(lower)
+          ? `That sounds very sincere! Can you share one real moment when they helped or inspired you?`
+          : `Great choice! Which character quality of theirs do you want to learn most?`;
+      } else if (item.id === 'i10') {
+        if (/可以|贊成|支持/.test(msg) && /規則|鎖|櫃|飛行|禁用|限制/.test(msg)) {
+          feedback = '🌟 有立場又有實際折衷規則，小組討論好易攞高分！';
+          followUp = '我哋再諗深一層：如果有同學偷偷喺小息打機，你覺得罰則點定先公平？';
+        } else if (/反對|唔可以|唔應該/.test(msg)) {
+          followUp = '你嘅擔心好有道理！咁如果同學自己跨區搭車，放學想報平安，你有咩替代建議？';
+        } else {
+          followUp = '我認同安全同專注都好重要。如果學校容許帶手機，你會點定校內規則？';
+        }
+      } else if (item.id === 'i11') {
+        if (/體育|運動|波/.test(msg)) {
+          followUp = '多謝你嘅論點！如果組內有同學唔太擅長運動，你會點樣回應佢哋嘅擔心？';
+        } else if (/科技|編程|stem|ai/.test(msg)) {
+          followUp = '好清晰！不過有同學擔心學生睇太多螢幕會唔夠運動，你覺得點樣可以平衡？';
+        } else {
+          followUp = '你覺得體育課同科技課之間，邊一樣對而家香港中學生更急切？講一個生活例子啦！';
+        }
+      } else if (item.id === 'i12') {
+        if (/書|手作|鎖匙扣|曲奇|環保|飲品|遊戲|文具/.test(msg)) {
+          feedback = '🌟 呢個攤位主題好有創意，又切合校園環境！';
+          followUp = '咁宣傳同分工你會點安排？如果完場有貨賣唔晒又點處理？';
+        } else {
+          followUp = '明白！可唔可以先講清楚你建議賣啲咩，同埋點樣確保成本低又衛生？';
+        }
+      }
+
+      if (isShort && !feedback) {
+        feedback = isEng
+          ? 'Good start! Try making your answer a little longer using "because..." or an example.'
+          : '答得唔錯，起步好清晰！如果可以加多 1 個原因或者生活例子（用「因為……例如……」），分數會即刻高好多！';
+      } else if (hasReason && !feedback) {
+        feedback = isEng
+          ? 'Great structure with a clear reason or example!'
+          : '👍 有立場又有原因／例子，結構好清楚！';
+      }
+
+      if (turnCount >= 3) {
+        const closing = isEng
+          ? `\n\n🎉 Great practice round! You answered ${turnCount} turns thoughtfully. Click "標記此題已練" or try another question!`
+          : `\n\n🎉 呢一輪對答練得好好（已經傾咗 ${turnCount} 句）！可以撳「標記此題已練」或者睇下高分參考答案比較一下！`;
+        return (feedback ? feedback + '\n\n' : '') + followUp + closing;
+      }
+
+      return (feedback ? feedback + '\n\n' : '') + followUp;
+    }
+
+    function renderInterview() {
+      const list = state.intCat === 'all' ? INTERVIEW_QUESTIONS : INTERVIEW_QUESTIONS.filter(i => i.category === state.intCat);
+      if (!list.some(i => i.id === state.selectedIntId)) state.selectedIntId = list[0].id;
+      const item = INTERVIEW_QUESTIONS.find(i => i.id === state.selectedIntId) || list[0];
+
+      if (!state.intChats[item.id] || state.intChats[item.id].length === 0) {
+        state.intChats[item.id] = [{ role: 'ai', text: item.prompt }];
+      }
+      const chat = state.intChats[item.id];
+      const checks = state.intChecks[item.id] || {};
+      const isDone = !!state.intDone[item.id];
+      const canSpeech = ('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window);
+
+      const el = document.getElementById('tab-interview');
+      el.innerHTML = `
+        <div class="card between">
+          <div class="tab-strip">
+            <button data-ic="all" class="pill-btn ${state.intCat === 'all' ? 'active' : ''}">全部 (12)</button>
+            <button data-ic="personal" class="pill-btn ${state.intCat === 'personal' ? 'active' : ''}">個人及升學</button>
+            <button data-ic="situation" class="pill-btn ${state.intCat === 'situation' ? 'active' : ''}">處境與時事</button>
+            <button data-ic="english" class="pill-btn ${state.intCat === 'english' ? 'active' : ''}">英文面試</button>
+            <button data-ic="group" class="pill-btn ${state.intCat === 'group' ? 'active' : ''}">小組討論</button>
+          </div>
+          <button id="int-random-btn" class="btn btn-primary btn-sm">🎲 隨機抽題對練</button>
+        </div>
+
+        <div class="grid-md-split">
+          <aside class="card space-y-2">
+            <div class="between"><span class="text-xs font-bold muted">面試題庫</span><span class="text-xs muted tabular">${list.length} 題</span></div>
+            <div class="scroll-list">
+              ${list.map(i => `<button class="list-item ${i.id === item.id ? 'active' : ''}" data-iid="${i.id}">
+                <div class="between" style="flex-wrap:nowrap">
+                  <div class="min-w-0">
+                    <div class="text-xs muted">${escapeHtml(i.lang)} · ${INT_CAT_META[i.category].label}</div>
+                    <div class="text-sm font-semibold truncate">${escapeHtml(i.title)}</div>
+                  </div>
+                  ${state.intDone[i.id] ? '<span style="color:var(--success);font-weight:700">✓</span>' : ''}
+                </div>
+              </button>`).join('')}
+            </div>
+          </aside>
+
+          <div class="card space-y-4">
+            <div class="between">
+              <div>
+                <div class="row">
+                  <span class="badge tint-primary" style="color:var(--primary)">${INT_CAT_META[item.category].label}</span>
+                  <span class="badge" style="background:var(--secondary)">${escapeHtml(item.lang)}</span>
+                </div>
+                <h2 class="text-lg font-bold" style="margin:6px 0 0">${escapeHtml(item.title)}</h2>
+              </div>
+              <div class="row">
+                <button id="int-speak-btn" class="btn btn-sm">🔊 朗讀問題</button>
+                <button id="int-done-btn" class="btn btn-sm ${isDone ? 'b-success tint-success' : ''}" style="${isDone ? 'color:var(--success)' : ''}">${isDone ? '✓ 已練完' : '標記此題已練'}</button>
+              </div>
+            </div>
+
+            <!-- Interactive Two-Way Chat -->
+            <div class="space-y-2">
+              <div class="between text-xs muted">
+                <span>💬 AI 考官雙向互動對話（根據你講嘅內容即時貼題追問＋回饋）</span>
+                <button id="int-reset-chat" class="btn btn-sm" style="padding:3px 8px;min-height:26px;font-size:12px">重開對話</button>
+              </div>
+              <div id="int-chat-box" class="chat-box">
+                ${chat.map(m => `<div class="bubble ${m.role === 'ai' ? 'bubble-ai' : 'bubble-kid'}">${m.role === 'ai' ? '<strong>👨‍🏫 考官：</strong>\n' : ''}${escapeHtml(m.text)}</div>`).join('')}
+              </div>
+              <div class="row" style="align-items:stretch">
+                <textarea id="int-reply-input" class="field" rows="2" style="flex:1;min-width:180px;resize:none" placeholder="${item.lang === 'English' ? 'Type your answer in English or press mic...' : '輸入你嘅回答，或者撳右邊咪高峰直接講粵語...'}"></textarea>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <button id="int-send-btn" class="btn btn-primary" style="flex:1">送出回答</button>
+                  <button id="int-mic-btn" class="btn btn-sm ${isListening ? 'btn-error pulse-mic' : ''}" title="${canSpeech ? '語音輸入' : '此瀏覽器不支援語音輸入'}">${isListening ? '⏹ 停止' : '🎤 語音'}</button>
+                </div>
+              </div>
+              <div class="text-xs muted">提示：如果聽唔明可以打「老師唔好意思，可唔可以重複一次？」／ “Pardon me, could you repeat?”。想再做更深入真人級評語，亦可將對話貼返去聊天室叫我改！</div>
+            </div>
+
+            <!-- Self-assessment Rubric -->
+            <div class="space-y-2 divider">
+              <div class="text-xs font-bold">自我評分清單</div>
+              <div class="grid-2" style="gap:8px">
+                ${item.rubric.map((r, ri) => `<label class="check-pill ${checks[ri] ? 'checked' : ''}">
+                  <input type="checkbox" data-irub="${ri}" ${checks[ri] ? 'checked' : ''} style="accent-color:var(--success);margin-top:2px" />
+                  <span>${escapeHtml(r)}</span>
+                </label>`).join('')}
+              </div>
+            </div>
+
+            <!-- Collapsible Aids -->
+            <div class="space-y-2 divider">
+              <div class="row">
+                <button id="int-tog-fw" class="btn btn-sm ${showIntFramework ? 'b-primary tint-primary' : ''}">${showIntFramework ? '▾ 隱藏答題框架' : '▸ 答題框架'}</button>
+                <button id="int-tog-mod" class="btn btn-sm ${showIntModel ? 'b-primary tint-primary' : ''}">${showIntModel ? '▾ 隱藏參考答案' : '▸ 高分參考答案'}</button>
+              </div>
+              ${showIntFramework ? `<div class="card-soft"><ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.6">${item.framework.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ol></div>` : ''}
+              ${showIntModel ? `<div class="card-soft tint-success" style="border:1px solid var(--success)"><p class="text-sm" style="margin:0;line-height:1.6">${escapeHtml(item.modelAnswer)}</p></div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const chatBox = document.getElementById('int-chat-box');
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+
+      el.querySelectorAll('[data-ic]').forEach(b => { b.onclick = () => { state.intCat = b.dataset.ic; saveState(); renderInterview(); }; });
+      el.querySelectorAll('[data-iid]').forEach(b => { b.onclick = () => { state.selectedIntId = b.dataset.iid; showIntModel = false; saveState(); renderInterview(); }; });
+      document.getElementById('int-random-btn').onclick = () => {
+        const pick = list[Math.floor(Math.random() * list.length)];
+        state.selectedIntId = pick.id; showIntModel = false; saveState(); renderInterview();
+      };
+      document.getElementById('int-speak-btn').onclick = () => {
+        const lastAi = [...chat].reverse().find(m => m.role === 'ai');
+        speakText(lastAi ? lastAi.text : item.prompt, item.lang);
+      };
+      document.getElementById('int-done-btn').onclick = () => {
+        if (state.intDone[item.id]) delete state.intDone[item.id];
+        else { state.intDone[item.id] = true; playTone('win'); showToast('👍 已標記完成面試練習！'); }
+        saveState(); checkNewBadges(); updateHeader(); renderInterview();
+      };
+      document.getElementById('int-reset-chat').onclick = () => {
+        state.intChats[item.id] = [{ role: 'ai', text: item.prompt }];
+        saveState(); renderInterview();
+      };
+
+      const sendReply = () => {
+        const inp = document.getElementById('int-reply-input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        state.intChats[item.id].push({ role: 'kid', text: txt });
+        const kidTurns = state.intChats[item.id].filter(m => m.role === 'kid').length;
+        const reply = generateSmartExaminerReply(item, txt, kidTurns);
+        state.intChats[item.id].push({ role: 'ai', text: reply });
+        playTone('ping');
+        saveState();
+        renderInterview();
+        if (state.soundOn && 'speechSynthesis' in window) speakText(reply.split('\n\n').slice(-1)[0], item.lang);
+      };
+
+      document.getElementById('int-send-btn').onclick = sendReply;
+      document.getElementById('int-reply-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); }
+      });
+
+      document.getElementById('int-mic-btn').onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast('此瀏覽器不支援語音輸入，請直接打字或用手機鍵盤語音咪！'); return; }
+        if (isListening && recognition) { recognition.stop(); isListening = false; renderInterview(); return; }
+        try {
+          recognition = new SR();
+          recognition.lang = item.lang === 'English' ? 'en-GB' : 'yue-Hant-HK';
+          recognition.interimResults = false;
+          recognition.onstart = () => { isListening = true; renderInterview(); };
+          recognition.onresult = (ev) => {
+            const transcript = ev.results[0][0].transcript;
+            const inp = document.getElementById('int-reply-input');
+            if (inp) inp.value = (inp.value ? inp.value + ' ' : '') + transcript;
+          };
+          recognition.onerror = () => { isListening = false; showToast('聽唔清楚，請再試一次或改用打字'); renderInterview(); };
+          recognition.onend = () => { isListening = false; renderInterview(); };
+          recognition.start();
+        } catch (e) { isListening = false; showToast('無法啟動咪高峰，請改用鍵盤語音輸入'); }
+      };
+
+      el.querySelectorAll('[data-irub]').forEach(cb => {
+        cb.onchange = () => {
+          if (!state.intChecks[item.id]) state.intChecks[item.id] = {};
+          if (cb.checked) state.intChecks[item.id][cb.dataset.irub] = true;
+          else delete state.intChecks[item.id][cb.dataset.irub];
+          saveState(); renderInterview();
+        };
+      });
+      document.getElementById('int-tog-fw').onclick = () => { showIntFramework = !showIntFramework; renderInterview(); };
+      document.getElementById('int-tog-mod').onclick = () => { showIntModel = !showIntModel; renderInterview(); };
+    }
+
+    /* ---------------- TAB 4: WRITING (30-MIN TIMER) ---------------- */
+    function stopWritingTimer() {
+      if (writingTimerHandle) { clearInterval(writingTimerHandle); writingTimerHandle = null; }
+      writingRunning = false;
+    }
+
+    function countLen(text, lang) {
+      const t = (text || '').trim();
+      if (!t) return 0;
+      return lang === 'eng' ? t.split(/\s+/).filter(Boolean).length : t.replace(/\s+/g, '').length;
+    }
+
+    function renderWriting() {
+      const filtered = state.writingLang === 'all' ? WRITING_PROMPTS : WRITING_PROMPTS.filter(w => w.lang === state.writingLang);
+      if (!filtered.some(w => w.id === state.selectedWritingId)) state.selectedWritingId = filtered[0].id;
+      const item = WRITING_PROMPTS.find(w => w.id === state.selectedWritingId) || filtered[0];
+      const draft = state.writingDrafts[item.id] || '';
+      const cnt = countLen(draft, item.lang);
+      const isDone = !!state.writingDone[item.id];
+      const checks = state.writingChecks[item.id] || {};
+      const pct = Math.min(100, Math.round((cnt / item.targetMin) * 100));
+
+      const el = document.getElementById('tab-writing');
+      el.innerHTML = `
+        <div class="card between">
+          <div class="tab-strip">
+            <button data-wl="all" class="pill-btn ${state.writingLang === 'all' ? 'active' : ''}">全部 (6)</button>
+            <button data-wl="chi" class="pill-btn ${state.writingLang === 'chi' ? 'active' : ''}">中文作文 (3)</button>
+            <button data-wl="eng" class="pill-btn ${state.writingLang === 'eng' ? 'active' : ''}">English Writing (3)</button>
+          </div>
+          <div class="row">
+            <span class="badge tint-accent tabular" style="color:var(--accent);font-size:13px">⏱ <span id="w-timer-val">${formatMMSS(writingRemain)}</span></span>
+            <button id="w-timer-start" class="btn btn-primary btn-sm">${writingRunning ? '暫停' : '開始計時'}</button>
+            <button id="w-timer-reset" class="btn btn-sm">重設</button>
+            <select id="w-timer-sel" class="field" style="width:auto;padding:5px 8px;font-size:12px">
+              <option value="30" ${state.writingTimerMins === 30 ? 'selected' : ''}>30 分鐘（推薦）</option>
+              <option value="20" ${state.writingTimerMins === 20 ? 'selected' : ''}>20 分鐘</option>
+              <option value="15" ${state.writingTimerMins === 15 ? 'selected' : ''}>15 分鐘</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-md-split">
+          <aside class="card space-y-2">
+            <div class="between"><span class="text-xs font-bold muted">作文題庫</span><span class="text-xs muted">${filtered.length} 題</span></div>
+            <div class="scroll-list">
+              ${filtered.map(w => `<button class="list-item ${w.id === item.id ? 'active' : ''}" data-wid="${w.id}">
+                <div class="between" style="flex-wrap:nowrap">
+                  <div class="min-w-0">
+                    <div class="text-xs muted">${w.lang === 'chi' ? '中文' : 'EN'} · ${escapeHtml(w.genre)}</div>
+                    <div class="text-sm font-semibold truncate">${escapeHtml(w.title)}</div>
+                  </div>
+                  ${state.writingDone[w.id] ? '<span style="color:var(--success);font-weight:700">✓</span>' : ''}
+                </div>
+              </button>`).join('')}
+            </div>
+          </aside>
+
+          <div class="card space-y-4">
+            <div class="between">
+              <div>
+                <div class="row">
+                  <span class="badge tint-primary" style="color:var(--primary)">${item.lang === 'chi' ? '中文作文' : 'English Writing'}</span>
+                  <span class="badge" style="background:var(--secondary)">${escapeHtml(item.genre)}</span>
+                  <span class="text-xs muted">建議 ${item.targetMin}–${item.targetMax} ${item.unit}</span>
+                </div>
+                <h2 class="text-lg font-bold" style="margin:6px 0 0">${escapeHtml(item.title)}</h2>
+              </div>
+              <button id="w-done-btn" class="btn btn-sm ${isDone ? 'b-success tint-success' : ''}" style="${isDone ? 'color:var(--success)' : ''}">${isDone ? '✓ 已完成呢篇' : '標記作文已完成'}</button>
+            </div>
+            <div class="quote-bar">${escapeHtml(item.prompt)}</div>
+            <div class="space-y-2">
+              <div class="between text-xs">
+                <span class="font-bold">作答區（自動儲存）</span>
+                <span id="w-count-lbl" class="tabular font-semibold" style="color:${cnt >= item.targetMin ? 'var(--success)' : 'var(--muted-foreground)'}">${cnt} ${item.unit} / 目標 ${item.targetMin}–${item.targetMax}</span>
+              </div>
+              <div class="progress-track"><div id="w-count-bar" class="progress-fill" style="width:${pct}%;background-color:${cnt >= item.targetMin ? 'var(--success)' : 'var(--primary)'}"></div></div>
+              <textarea id="w-draft" class="field" rows="9" placeholder="${item.lang === 'chi' ? '俾自己 30 分鐘慢慢構思、寫好每一段！' : 'Take 30 minutes to plan and write clearly in paragraphs!'}"></textarea>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-bold">自我檢查清單</div>
+              <div class="grid-2" style="gap:8px">
+                ${item.checklist.map((c, ci) => `<label class="check-pill ${checks[ci] ? 'checked' : ''}">
+                  <input type="checkbox" data-wchk="${ci}" ${checks[ci] ? 'checked' : ''} style="accent-color:var(--success);margin-top:2px" />
+                  <span>${escapeHtml(c)}</span>
+                </label>`).join('')}
+              </div>
+            </div>
+            <div class="space-y-2 divider">
+              <div class="row">
+                <button id="w-tog-out" class="btn btn-sm ${showWritingOutline ? 'b-primary tint-primary' : ''}">${showWritingOutline ? '▾ 隱藏大綱' : '▸ 寫作大綱'}</button>
+                <button id="w-tog-exp" class="btn btn-sm ${showWritingExpr ? 'b-primary tint-primary' : ''}">${showWritingExpr ? '▾ 隱藏好詞好句' : '▸ 好詞好句'}</button>
+                <button id="w-tog-mod" class="btn btn-sm ${showWritingModel ? 'b-primary tint-primary' : ''}">${showWritingModel ? '▾ 隱藏範文' : '▸ 範文參考'}</button>
+              </div>
+              ${showWritingOutline ? `<div class="card-soft"><ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.6">${item.outline.map(o => `<li>${escapeHtml(o)}</li>`).join('')}</ol></div>` : ''}
+              ${showWritingExpr ? `<div class="card-soft"><div class="text-xs muted" style="margin-bottom:6px">點擊直接插入草稿：</div><div class="row">${item.expressions.map((ex, ei) => `<button class="btn btn-sm" data-wex="${ei}">${escapeHtml(ex)}</button>`).join('')}</div></div>` : ''}
+              ${showWritingModel ? `<div class="card-soft tint-success" style="border:1px solid var(--success)"><p class="text-sm" style="margin:0;line-height:1.65;white-space:pre-line">${escapeHtml(item.model)}</p></div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const draftEl = document.getElementById('w-draft');
+      draftEl.value = draft;
+      draftEl.oninput = () => {
+        state.writingDrafts[item.id] = draftEl.value;
+        const c = countLen(draftEl.value, item.lang);
+        const lbl = document.getElementById('w-count-lbl');
+        const bar = document.getElementById('w-count-bar');
+        lbl.textContent = `${c} ${item.unit} / 目標 ${item.targetMin}–${item.targetMax}`;
+        lbl.style.color = c >= item.targetMin ? 'var(--success)' : 'var(--muted-foreground)';
+        bar.style.width = `${Math.min(100, Math.round((c / item.targetMin) * 100))}%`;
+        bar.style.backgroundColor = c >= item.targetMin ? 'var(--success)' : 'var(--primary)';
+        saveState();
+      };
+
+      el.querySelectorAll('[data-wl]').forEach(b => { b.onclick = () => { state.writingLang = b.dataset.wl; saveState(); renderWriting(); }; });
+      el.querySelectorAll('[data-wid]').forEach(b => { b.onclick = () => { state.selectedWritingId = b.dataset.wid; showWritingModel = false; saveState(); renderWriting(); }; });
+      el.querySelectorAll('[data-wex]').forEach(b => {
+        b.onclick = () => {
+          const phrase = item.expressions[Number(b.dataset.wex)];
+          const sep = draftEl.value && !draftEl.value.endsWith(' ') && !draftEl.value.endsWith('\n') && item.lang === 'eng' ? ' ' : '';
+          draftEl.value += sep + phrase;
+          draftEl.dispatchEvent(new Event('input'));
+          draftEl.focus();
+        };
+      });
+      el.querySelectorAll('[data-wchk]').forEach(cb => {
+        cb.onchange = () => {
+          if (!state.writingChecks[item.id]) state.writingChecks[item.id] = {};
+          if (cb.checked) state.writingChecks[item.id][cb.dataset.wchk] = true; else delete state.writingChecks[item.id][cb.dataset.wchk];
+          saveState(); renderWriting();
+        };
+      });
+      document.getElementById('w-done-btn').onclick = () => {
+        if (state.writingDone[item.id]) delete state.writingDone[item.id];
+        else { state.writingDone[item.id] = true; playTone('win'); launchConfetti(); showToast('✍️ 作文完成！可請家長去「家長專區」批核加獎'); }
+        saveState(); checkNewBadges(); updateHeader(); renderWriting();
+      };
+      document.getElementById('w-timer-start').onclick = () => {
+        if (writingRemain === 0) writingRemain = state.writingTimerMins * 60;
+        if (writingRunning) stopWritingTimer();
+        else {
+          writingRunning = true;
+          writingTimerHandle = setInterval(() => {
+            if (writingRemain > 0) { writingRemain--; const v = document.getElementById('w-timer-val'); if (v) v.textContent = formatMMSS(writingRemain); }
+            else { stopWritingTimer(); playTone('win'); showToast('⏱ 作文時間到！記得檢查錯別字同標點'); renderWriting(); }
+          }, 1000);
+        }
+        renderWriting();
+      };
+      document.getElementById('w-timer-reset').onclick = () => { stopWritingTimer(); writingRemain = state.writingTimerMins * 60; renderWriting(); };
+      document.getElementById('w-timer-sel').onchange = (e) => { stopWritingTimer(); state.writingTimerMins = Number(e.target.value); writingRemain = state.writingTimerMins * 60; saveState(); renderWriting(); };
+      document.getElementById('w-tog-out').onclick = () => { showWritingOutline = !showWritingOutline; renderWriting(); };
+      document.getElementById('w-tog-exp').onclick = () => { showWritingExpr = !showWritingExpr; renderWriting(); };
+      document.getElementById('w-tog-mod').onclick = () => { showWritingModel = !showWritingModel; renderWriting(); };
+    }
+
+    /* ---------------- TAB 5: REWARDS BANK, BADGES & STATS ---------------- */
+    function renderRewards() {
+      const gBal = getGameBalance();
+      const cPts = getCashPoints();
+      const xp = computeXP();
+      const rank = getRank(xp);
+      const nextRank = RANKS.find(r => r.minXp > xp);
+
+      const el = document.getElementById('tab-rewards');
+      el.innerHTML = `
+        <div class="grid-2">
+          <div class="card space-y-3" style="border-color:${gBal < 0 ? 'var(--error)' : 'var(--success)'}">
+            <div class="between">
+              <h2 class="text-lg font-bold" style="margin:0">🎮 打機時間銀行</h2>
+              <span class="badge ${gBal < 0 ? 'tint-error' : 'tint-success'}" style="color:${gBal < 0 ? 'var(--error)' : 'var(--success)'}">${gBal} 分鐘</span>
+            </div>
+            <p class="text-xs muted" style="margin:0">需要兌換打機時間時，請家長按「🔒 家長專區」輸入密碼確認扣除，小朋友唔可以自行改動。</p>
+            <div class="space-y-2">
+              <div class="text-xs font-bold muted">最近紀錄</div>
+              ${state.gameLog.length === 0 ? '<p class="text-xs muted">未有紀錄，等家長評分結算啦！</p>' : state.gameLog.slice(0, 8).map(e => `
+                <div class="card-soft between" style="padding:7px 10px">
+                  <span class="text-xs truncate">${escapeHtml(e.date)} · ${escapeHtml(e.reason)}</span>
+                  <span class="text-xs font-bold tabular" style="color:${e.delta > 0 ? 'var(--success)' : e.delta < 0 ? 'var(--error)' : 'var(--muted-foreground)'}">${e.delta > 0 ? '+' : ''}${e.delta} 分鐘</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card space-y-3" style="border-color:var(--warning)">
+            <div class="between">
+              <h2 class="text-lg font-bold" style="margin:0">💵 現金積分（120 分＝HK$50）</h2>
+              <span class="badge tint-warning" style="color:var(--warning)">${cPts} / 120 積分</span>
+            </div>
+            <div class="progress-track" style="height:12px"><div class="progress-fill" style="width:${Math.min(100, Math.round((cPts / 120) * 100))}%;background-color:var(--warning)"></div></div>
+            <p class="text-xs muted" style="margin:0">已累計兌換現金：<strong>HK$${state.cashRedeemedCount * 50}</strong>（${state.cashRedeemedCount} 次） · 每儲夠 120 積分可請家長兌換 HK$50！</p>
+            <div class="space-y-2">
+              <div class="text-xs font-bold muted">最近積分紀錄</div>
+              ${state.cashLog.length === 0 ? '<p class="text-xs muted">每日打卡 +5、答啱筆試 +2、高分再加賞！</p>' : state.cashLog.slice(0, 8).map(e => `
+                <div class="card-soft between" style="padding:7px 10px">
+                  <span class="text-xs truncate">${escapeHtml(e.date)} · ${escapeHtml(e.reason)}</span>
+                  <span class="text-xs font-bold tabular" style="color:${e.delta > 0 ? 'var(--success)' : 'var(--error)'}">${e.delta > 0 ? '+' : ''}${e.delta} 積分</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Badges & Rank -->
+        <div class="card space-y-3">
+          <div class="between">
+            <h2 class="text-lg font-bold" style="margin:0">🏅 成長等級與成就徽章</h2>
+            <span class="badge tint-primary" style="color:var(--primary)">${rank.title} · ${xp} XP</span>
+          </div>
+          ${nextRank ? `<p class="text-xs muted" style="margin:0">再儲多 ${nextRank.minXp - xp} XP 就可以升級做 <strong>${nextRank.title}</strong>！</p>` : '<p class="text-xs" style="color:var(--success);margin:0">🌟 你已經升到最高級《全能星級學霸》！</p>'}
+          <div class="grid-3">
+            ${BADGES.map(b => {
+              const unlocked = !!state.unlockedBadges[b.id];
+              return `<div class="card-soft ${unlocked ? 'tint-warning' : ''}" style="border:1px solid ${unlocked ? 'var(--warning)' : 'var(--border)'};opacity:${unlocked ? '1' : '0.6'}">
+                <div class="text-lg">${b.icon} <span class="text-sm font-bold">${escapeHtml(b.title)}</span></div>
+                <div class="text-xs muted" style="margin-top:4px">${escapeHtml(b.desc)}</div>
+                <div class="text-xs font-semibold" style="margin-top:6px;color:${unlocked ? 'var(--success)' : 'var(--muted-foreground)'}">${unlocked ? '✓ 已解鎖 ' + state.unlockedBadges[b.id] : '尚未解鎖'}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Subject Stats -->
+        <div class="card space-y-3">
+          <h2 class="text-lg font-bold" style="margin:0">📊 各科準確率</h2>
+          <div class="space-y-3">
+            ${Object.keys(SUBJECT_META).map(k => {
+              const qs = QUIZ_QUESTIONS.filter(q => q.subject === k);
+              const ok = qs.filter(q => state.answers[q.id] === q.answer).length;
+              const pct = Math.round((ok / qs.length) * 100);
+              return `<div class="space-y-1">
+                <div class="between text-xs"><strong>${SUBJECT_META[k].icon} ${SUBJECT_META[k].label}</strong><span class="muted tabular">答對 ${ok}/${qs.length}（${pct}%）</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background-color:${SUBJECT_META[k].color}"></div></div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- TAB 6: LOCKED PARENT ZONE ---------------- */
+    function renderParent() {
+      const el = document.getElementById('tab-parent');
+      if (!parentUnlocked) {
+        el.innerHTML = `
+          <div class="card space-y-3" style="text-align:center;padding:38px 20px">
+            <div style="font-size:40px">🔒</div>
+            <h2 class="text-lg font-bold" style="margin:0">家長專區已上鎖</h2>
+            <p class="text-sm muted" style="margin:0 auto;max-width:440px">結算綜合評分、修改獎罰規則、兌換打機時間、兌換 HK$50 現金、匯入備份及重置進度，全部需要家長輸入 PIN 碼授權操作。</p>
+            <div style="margin-top:8px"><button id="p-unlock-btn" class="btn btn-primary">輸入家長 PIN 碼解鎖</button></div>
+          </div>
+        `;
+        document.getElementById('p-unlock-btn').onclick = () => requireParent(() => renderParent());
+        return;
+      }
+
+      const todayKey = getDateKey();
+      const settled = state.scoreLog.find(s => s.date === todayKey);
+      const gBal = getGameBalance();
+      const cPts = getCashPoints();
+
+      el.innerHTML = `
+        <div class="card between b-success tint-success">
+          <div>
+            <div class="text-sm font-bold" style="color:var(--success)">🔓 家長授權模式已開啟</div>
+            <div class="text-xs muted">所有設定即時儲存；離開時記得按右上角「上鎖」或重新整理頁面就會自動鎖返。</div>
+          </div>
+          <button id="p-relock-btn" class="btn btn-sm">立即上鎖</button>
+        </div>
+
+        <!-- Score Settlement & Rule Settings -->
+        <div class="grid-2">
+          <div class="card space-y-3">
+            <h2 class="text-base font-bold" style="margin:0">⚖️ 今日綜合評分結算（${todayKey}）</h2>
+            <p class="text-xs muted" style="margin:0">輸入小朋友今日綜合分數（可貼去聊天室叫 AI 批改後填寫），系統會自動按規則結算打機時間及現金積分：</p>
+            <div class="row">
+              <input id="p-score-in" type="number" min="0" max="100" class="field" style="width:100px;text-align:center;font-weight:700" value="${settled ? settled.score : ''}" placeholder="0–100" />
+              <button id="p-settle-btn" class="btn btn-primary">${settled ? '重新結算今日' : '結算今日獎罰'}</button>
+            </div>
+            ${settled ? `<div class="text-xs font-bold" style="color:${settled.gameDelta >= 0 ? 'var(--success)' : 'var(--error)'}">今日已結算：${settled.score} 分 → 打機 ${settled.gameDelta >= 0 ? '+' : ''}${settled.gameDelta} 分鐘 · 現金積分 ${settled.cashDelta >= 0 ? '+' : ''}${settled.cashDelta} 分</div>` : ''}
+            <div class="divider space-y-2">
+              <div class="text-xs font-bold">調整規則數值</div>
+              <div class="row text-xs">
+                <label>低過 80 分扣：<select id="p-pen-sel" class="field" style="width:auto;padding:5px 8px;font-size:12px">
+                  <option value="5" ${state.penaltyMins === 5 ? 'selected' : ''}>5 分鐘</option>
+                  <option value="10" ${state.penaltyMins === 10 ? 'selected' : ''}>10 分鐘</option>
+                  <option value="15" ${state.penaltyMins === 15 ? 'selected' : ''}>15 分鐘</option>
+                </select></label>
+                <label>&gt;95 獎勵（滿分雙倍）：<select id="p-high-sel" class="field" style="width:auto;padding:5px 8px;font-size:12px">
+                  <option value="10" ${state.highTierMins === 10 ? 'selected' : ''}>10 分鐘（滿分 20）</option>
+                  <option value="15" ${state.highTierMins === 15 ? 'selected' : ''}>15 分鐘（滿分 30）</option>
+                </select></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Redemptions & Bonuses -->
+          <div class="card space-y-3">
+            <h2 class="text-base font-bold" style="margin:0">🎁 批核兌換與額外獎賞</h2>
+            <div class="space-y-2">
+              <div class="text-xs font-bold">兌換打機時間（目前餘額：${gBal} 分鐘）</div>
+              <div class="row">
+                ${[15, 30, 45].map(m => `<button class="btn btn-sm" data-predeem="${m}" ${gBal < m ? 'disabled' : ''}>扣 ${m} 分鐘</button>`).join('')}
+              </div>
+            </div>
+            <div class="space-y-2 divider">
+              <div class="text-xs font-bold">現金兌換（目前：${cPts} / 120 積分）</div>
+              <button id="p-cash-btn" class="btn btn-warning btn-sm" ${cPts < 120 ? 'disabled' : ''}>💵 確認兌換 HK$50 現金（−120 積分）</button>
+            </div>
+            <div class="space-y-2 divider">
+              <div class="text-xs font-bold">家長額外加獎（例如作文寫得用心）</div>
+              <div class="row">
+                <button class="btn btn-sm btn-success" data-pgbonus="10" data-pcbonus="15">作文批核（+10分打機 / +15積分）</button>
+                <button class="btn btn-sm" data-pgbonus="5" data-pcbonus="5">+5打機 / +5積分</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cross-device Backup & Security -->
+        <div class="grid-2">
+          <div class="card space-y-3">
+            <h2 class="text-base font-bold" style="margin:0">📱 跨設備備份／同步</h2>
+            <p class="text-xs muted" style="margin:0">因為唔同手機／iPad／電腦各自儲存進度，可以複製下面備份碼，貼到另一部裝置「匯入」就即刻同步！</p>
+            <div class="row">
+              <button id="p-export-btn" class="btn btn-sm btn-primary">產生並下載備份檔 (.json)</button>
+              <button id="p-copy-btn" class="btn btn-sm">複製備份碼</button>
+            </div>
+            <textarea id="p-import-box" class="field" rows="3" placeholder="貼上其他設備嘅備份碼再撳「匯入覆蓋進度」"></textarea>
+            <button id="p-import-btn" class="btn btn-sm">匯入覆蓋進度</button>
+          </div>
+
+          <div class="card space-y-3">
+            <h2 class="text-base font-bold" style="margin:0">🔐 更改家長 PIN &amp; 重置</h2>
+            <div class="row">
+              <input id="p-new-pin" type="password" inputmode="numeric" maxlength="4" class="field" style="width:130px" placeholder="新 4 位數字" />
+              <button id="p-pin-save" class="btn btn-sm btn-primary">更新 PIN 碼</button>
+            </div>
+            <div class="divider space-y-2">
+              <div class="text-xs font-bold" style="color:var(--error)">危險區</div>
+              <button id="p-reset-ask" class="btn btn-sm" style="color:var(--error);border-color:var(--error)">重置全部進度與銀行紀錄</button>
+              <div id="p-reset-confirm" class="hidden card-soft tint-error space-y-2" style="border:1px solid var(--error)">
+                <div class="text-xs font-bold" style="color:var(--error)">確定清除所有作答、作文、面試對話、打機時間及現金積分？此操作無法復原。</div>
+                <div class="row"><button id="p-reset-yes" class="btn btn-sm btn-error">確定全部清除</button><button id="p-reset-no" class="btn btn-sm">取消</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('p-relock-btn').onclick = () => { parentUnlocked = false; updateHeader(); renderParent(); };
+      document.getElementById('p-settle-btn').onclick = () => {
+        const v = document.getElementById('p-score-in').value.trim();
+        if (v === '' || isNaN(Number(v))) { showToast('請先輸入 0–100 嘅分數'); return; }
+        const res = settleCompositeScore(todayKey, Number(v));
+        if (!state.dailyLog[todayKey]) state.dailyLog[todayKey] = { done: true, note: '' };
+        updateHeader(); renderParent();
+        showToast(`已結算 ${res.score} 分：打機 ${res.gameDelta >= 0 ? '+' : ''}${res.gameDelta} 分、積分 ${res.cashDelta >= 0 ? '+' : ''}${res.cashDelta}`);
+      };
+      document.getElementById('p-pen-sel').onchange = (e) => { state.penaltyMins = Number(e.target.value); saveState(); updateHeader(); renderParent(); };
+      document.getElementById('p-high-sel').onchange = (e) => { state.highTierMins = Number(e.target.value); saveState(); updateHeader(); renderParent(); };
+      el.querySelectorAll('[data-predeem]').forEach(btn => {
+        btn.onclick = () => {
+          const m = Number(btn.dataset.predeem);
+          if (getGameBalance() >= m) { addGameLog(-m, '家長授權兌換打機時間'); saveState(); updateHeader(); renderParent(); showToast(`已扣除 ${m} 分鐘打機時間`); }
+        };
+      });
+      document.getElementById('p-cash-btn').onclick = () => {
+        if (getCashPoints() >= 120) {
+          addCashLog(-120, '家長授權兌換 HK$50 現金');
+          state.cashRedeemedCount = (state.cashRedeemedCount || 0) + 1;
+          playTone('win'); launchConfetti(); saveState(); updateHeader(); renderParent();
+          showToast('🎉 成功兌換 HK$50 現金！已扣除 120 積分');
+        }
+      };
+      el.querySelectorAll('[data-pgbonus]').forEach(btn => {
+        btn.onclick = () => {
+          const gm = Number(btn.dataset.pgbonus); const cm = Number(btn.dataset.pcbonus);
+          addGameLog(gm, '家長特別加獎'); addCashLog(cm, '家長特別加獎');
+          playTone('ok'); saveState(); checkNewBadges(); updateHeader(); renderParent();
+          showToast(`已批核 +${gm} 分打機、+${cm} 積分`);
+        };
+      });
+      document.getElementById('p-export-btn').onclick = () => {
+        const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `hk-s1-backup-${getDateKey()}.json`;
+        a.click();
+        showToast('已下載備份檔！');
+      };
+      document.getElementById('p-copy-btn').onclick = async () => {
+        const txt = JSON.stringify(state);
+        try { await navigator.clipboard.writeText(txt); showToast('已複製備份碼！'); }
+        catch (e) { document.getElementById('p-import-box').value = txt; showToast('已放入輸入框，請全選複製'); }
+      };
+      document.getElementById('p-import-btn').onclick = () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('p-import-box').value.trim());
+          state = { ...defaultState(), ...parsed };
+          saveState(); updateHeader(); renderParent(); showToast('✅ 進度已成功匯入同步！');
+        } catch (e) { showToast('備份碼格式唔啱，請重新貼上'); }
+      };
+      document.getElementById('p-pin-save').onclick = () => {
+        const np = document.getElementById('p-new-pin').value.trim();
+        if (!/^\d{4}$/.test(np)) { showToast('PIN 碼必須係 4 位數字'); return; }
+        state.parentPin = np; saveState(); showToast('🔐 已更新家長 PIN 碼！');
+        document.getElementById('p-new-pin').value = '';
+      };
+      document.getElementById('p-reset-ask').onclick = () => document.getElementById('p-reset-confirm').classList.remove('hidden');
+      document.getElementById('p-reset-no').onclick = () => document.getElementById('p-reset-confirm').classList.add('hidden');
+      document.getElementById('p-reset-yes').onclick = () => {
+        stopDailyTimer(); stopWritingTimer();
+        if (quizTimerHandle) { clearInterval(quizTimerHandle); quizTimerHandle = null; }
+        const keepPin = state.parentPin;
+        state = defaultState(); state.parentPin = keepPin;
+        dailyRemain = state.dailyTimerMins * 60;
+        writingRemain = state.writingTimerMins * 60;
+        saveState(); updateHeader(); renderParent(); showToast('已重置全部進度（保留你的 PIN 碼）');
+      };
+    }
+
+    /* ---------------- WIRE GLOBAL EVENTS ---------------- */
+    document.querySelectorAll('.tab-btn').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+    document.getElementById('sound-toggle-btn').onclick = () => { state.soundOn = !state.soundOn; saveState(); updateHeader(); };
+    document.getElementById('parent-lock-btn').onclick = () => {
+      if (parentUnlocked) { parentUnlocked = false; updateHeader(); showToast('🔒 已重新上鎖家長模式'); if (state.activeTab === 'parent') renderParent(); }
+      else requireParent(() => { if (state.activeTab === 'parent') renderParent(); });
+    };
+    document.getElementById('pin-cancel').onclick = closePinModal;
+    document.querySelectorAll('#pin-keypad .key-btn').forEach(btn => { btn.onclick = () => handlePinKey(btn.dataset.key); });
+
+    // Initial render
+    switchTab(state.activeTab || 'daily');
+  </script>
+</body>
+</html>
