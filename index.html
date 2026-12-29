@@ -1949,6 +1949,25 @@
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); }
       });
 
+      let userStoppedMic = false;
+      const stopMicForce = () => {
+        userStoppedMic = true;
+        isListening = false;
+        if (recognition) { try { recognition.stop(); } catch (e) {} }
+        const micBtn = document.getElementById('int-mic-btn');
+        if (micBtn) {
+          micBtn.classList.remove('btn-error', 'pulse-mic');
+          micBtn.style.borderColor = 'var(--primary)';
+          micBtn.textContent = '🎤 點一下開始語音回答';
+        }
+      };
+
+      const origSendBtn = document.getElementById('int-send-btn');
+      if (origSendBtn) {
+        const prevSend = origSendBtn.onclick;
+        origSendBtn.onclick = () => { stopMicForce(); if (prevSend) prevSend(); };
+      }
+
       document.getElementById('int-mic-btn').onclick = () => {
         const micBtn = document.getElementById('int-mic-btn');
         const inp = document.getElementById('int-reply-input');
@@ -1958,11 +1977,11 @@
           if (listening) {
             micBtn.classList.add('btn-error', 'pulse-mic');
             micBtn.style.borderColor = 'var(--error)';
-            micBtn.textContent = '⏹ 正在聆聽...（撳此停止）';
+            micBtn.textContent = '⏹ 錄音中...（講完點此停止）';
           } else {
             micBtn.classList.remove('btn-error', 'pulse-mic');
             micBtn.style.borderColor = 'var(--primary)';
-            micBtn.textContent = '🎤 按此語音回答';
+            micBtn.textContent = '🎤 點一下開始語音回答';
           }
         };
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1971,36 +1990,55 @@
           showToast('已打開輸入框！請直接撳鍵盤右下角「🎤 麥克風」語音輸入');
           return;
         }
-        if (isListening && recognition) {
-          try { recognition.stop(); } catch (e) {}
-          setMicUI(false);
+        if (isListening) {
+          stopMicForce();
           return;
         }
-        try {
-          playTone('ping');
-          setMicUI(true);
-          const baseVal = inp ? inp.value.trim() : '';
-          recognition = new SR();
-          recognition.lang = item.lang === 'English' ? 'en-GB' : 'zh-HK';
-          recognition.interimResults = true;
-          recognition.continuous = false;
-          recognition.onresult = (ev) => {
-            let liveText = '';
-            for (let i = 0; i < ev.results.length; i++) liveText += ev.results[i][0].transcript;
-            if (inp) inp.value = (baseVal ? baseVal + ' ' : '') + liveText;
-          };
-          recognition.onerror = (ev) => {
-            setMicUI(false);
-            if (ev && ev.error === 'not-allowed') showToast('請在瀏覽器網址列允許使用咪高峰權限');
-            else showToast('聽唔清楚，請再撳一次或改用鍵盤語音');
-          };
-          recognition.onend = () => { setMicUI(false); };
-          recognition.start();
-        } catch (e) {
-          setMicUI(false);
-          if (inp) inp.focus();
-          showToast('請改用鍵盤右下角「🎤 麥克風」語音輸入');
-        }
+        userStoppedMic = false;
+        playTone('ping');
+        setMicUI(true);
+        let committedText = inp ? inp.value.trim() : '';
+
+        const startEngine = () => {
+          if (userStoppedMic) return;
+          try {
+            recognition = new SR();
+            recognition.lang = item.lang === 'English' ? 'en-GB' : 'zh-HK';
+            recognition.interimResults = true;
+            recognition.continuous = true;
+            recognition.onresult = (ev) => {
+              let interim = '';
+              for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                const t = ev.results[i][0].transcript;
+                if (ev.results[i].isFinal) {
+                  committedText = (committedText ? committedText + ' ' : '') + t.trim();
+                } else {
+                  interim += t;
+                }
+              }
+              if (inp) {
+                inp.value = committedText + (interim ? (committedText ? ' ' : '') + interim : '');
+              }
+            };
+            recognition.onerror = (ev) => {
+              if (ev && ev.error === 'not-allowed') {
+                stopMicForce();
+                showToast('請在瀏覽器網址列允許使用咪高峰權限');
+              }
+            };
+            recognition.onend = () => {
+              if (!userStoppedMic) {
+                setTimeout(() => { if (!userStoppedMic) startEngine(); }, 120);
+              } else {
+                setMicUI(false);
+              }
+            };
+            recognition.start();
+          } catch (e) {
+            stopMicForce();
+          }
+        };
+        startEngine();
       };
 
       el.querySelectorAll('[data-irub]').forEach(cb => {
