@@ -74,7 +74,7 @@ async function callLLM(env, systemPrompt, messages, expectJson = false) {
       contents,
       generationConfig: {
         temperature: expectJson ? 0.25 : 0.65,
-        maxOutputTokens: expectJson ? 1024 : 450,
+        maxOutputTokens: expectJson ? 4096 : 450,
         ...(expectJson ? { responseMimeType: 'application/json' } : {})
       }
     };
@@ -131,7 +131,35 @@ async function callLLM(env, systemPrompt, messages, expectJson = false) {
   throw new Error('後端未設定 GEMINI_API_KEY 或 OPENAI_API_KEY');
 }
 
+
+async function generateWeeklyQuestions(env) {
+  if (!env.PREP_KV) throw new Error('未綁定 PREP_KV');
+  const existingRaw = await env.PREP_KV.get('weekly_questions');
+  const existing = existingRaw ? JSON.parse(existingRaw) : { quiz: [], interview: [], writing: [], updatedAt: 0 };
+  const stamp = Date.now().toString(36).slice(-4);
+  const sys = `你係香港資深小學六年級升中呈分試及 Band 1 中學面試命題專家。請生成每週最新練習題庫，貼近香港本地生活及升中程度（繁體中文，英文題除外）。
+請嚴格只回傳以下 JSON 格式：
+{
+  "quiz": [{"id":"ai_q1_${stamp}","subject":"chi 或 eng 或 math 或 gs（中英數常各2題共8題）","type":"題型","question":"題目","options":["A. 選項1","B. 選項2","C. 選項3","D. 選項4"],"answer":0,"explanation":"解說"}],
+  "interview": [{"id":"ai_i1_${stamp}","category":"personal 或 situation 或 english 或 group（1粵語1英文共2題）","lang":"粵語 或 English","title":"標題","prompt":"問題","framework":["步驟1","步驟2"],"modelAnswer":"示範回答","followUps":["追問1"],"rubric":["重點1","重點2"]}],
+  "writing": [{"id":"ai_w1_${stamp}","lang":"chi 或 eng","genre":"文體","title":"作文題目","prompt":"要求","targetMin":250,"targetMax":400}]
+}`;
+  const raw = await callLLM(env, sys, [{ role: 'user', text: '請生成本週最新香港升中模擬題庫，批次代號：' + stamp }], true);
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch (e) { parsed = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]); }
+  const merged = {
+    updatedAt: Date.now(),
+    quiz: [...(parsed.quiz || []), ...(existing.quiz || [])].slice(0, 48),
+    interview: [...(parsed.interview || []), ...(existing.interview || [])].slice(0, 12),
+    writing: [...(parsed.writing || []), ...(existing.writing || [])].slice(0, 6)
+  };
+  await env.PREP_KV.put('weekly_questions', JSON.stringify(merged));
+  return { addedQuiz: (parsed.quiz || []).length, addedInterview: (parsed.interview || []).length, addedWriting: (parsed.writing || []).length };
+}
+
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(generateWeeklyQuestions(env)); },
+
   async fetch(request, env) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(request, env) });
@@ -154,10 +182,17 @@ export default {
       }
 
       // All data & AI endpoints require family sync token
+      if (path === '/api/questions' && request.method === 'GET') {
+        const raw = await env.PREP_KV.get('weekly_questions');
+        return jsonRes(request, env, { ok: true, ...(raw ? JSON.parse(raw) : { updatedAt: 0, quiz: [], interview: [], writing: [] }) });
+      }
       const auth = requireAuth(request, env);
       if (!auth.ok) return jsonRes(request, env, { ok: false, error: auth.error }, auth.status);
 
       // 2. Cloud Sync: GET state
+      if (path === '/api/questions/refresh' && request.method === 'POST') {
+        return jsonRes(request, env, { ok: true, ...(await generateWeeklyQuestions(env)) });
+      }
       if (path === '/api/state' && request.method === 'GET') {
         if (!env.PREP_KV) return jsonRes(request, env, { ok: false, error: '未綁定 PREP_KV 資料庫' }, 500);
         const familyId = sanitizeFamilyId(url.searchParams.get('familyId'));

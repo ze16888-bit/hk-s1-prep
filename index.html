@@ -539,6 +539,39 @@
         model: 'In my opinion, primary students should have a little less homework so we can enjoy a good balance between study and rest.\n\nFirst of all, too much homework makes students tired and stressed. With less homework, we can sleep earlier and stay focused in class.\n\nMoreover, free time lets children play sports to stay healthy, read books, and chat with family.\n\nIn conclusion, quality is more important than quantity. A reasonable amount of homework helps us learn happily.' }
     ];
 
+(async function loadCloudWeeklyQuestions() {
+  const apiBase = 'https://workers.dev';
+  function mergePool(target, incoming) {
+    if (!Array.isArray(incoming)) return;
+    const seen = new Set(target.map(x => x.id));
+    for (let i = incoming.length - 1; i >= 0; i--) {
+      if (incoming[i] && incoming[i].id && !seen.has(incoming[i].id)) {
+        target.unshift(incoming[i]);
+        seen.add(incoming[i].id);
+      }
+    }
+  }
+  try {
+    const cached = JSON.parse(localStorage.getItem('hk_s1_weekly_q_cache') || 'null');
+    if (cached) {
+      mergePool(QUIZ_QUESTIONS, cached.quiz);
+      mergePool(INTERVIEW_QUESTIONS, cached.interview);
+      mergePool(WRITING_PROMPTS, cached.writing);
+    }
+    const res = await fetch(apiBase + '/api/questions');
+    const data = await res.json();
+    if (data && data.ok && (data.quiz?.length || data.interview?.length || data.writing?.length)) {
+      localStorage.setItem('hk_s1_weekly_q_cache', JSON.stringify(data));
+      mergePool(QUIZ_QUESTIONS, data.quiz);
+      mergePool(INTERVIEW_QUESTIONS, data.interview);
+      mergePool(WRITING_PROMPTS, data.writing);
+      if (typeof renderAll === 'function') renderAll();
+      else if (typeof init === 'function') init();
+    }
+  } catch (e) {}
+})();
+
+
     const BADGES = [
       { id: 'first-day', icon: '🌱', title: '千里之行', desc: '完成第一次 20 分鐘打卡', check: (s) => Object.values(s.dailyLog).some(d => d && d.done) },
       { id: 'streak-3', icon: '🔥', title: '好習慣萌芽', desc: '連續打卡 3 日', check: (s) => computeStreak() >= 3 },

@@ -13,9 +13,12 @@ OPENAI_MODEL = "gpt-4o-mini"
 # 雲端資料庫 KV 命名空間（部署前先執行 npx wrangler kv namespace create PREP_KV，再貼上真實 id）
 [[kv_namespaces]]
 binding = "PREP_KV"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "d87cd934d58148ab84bd7dcca47ad34c"
 
 # 安全秘密金鑰請用 wrangler secret put 設定，千祈唔好寫入呢個檔案：
 #   npx wrangler secret put GEMINI_API_KEY
 #   （或使用 OpenAI 相容 API：npx wrangler secret put OPENAI_API_KEY）
 #   npx wrangler secret put FAMILY_SYNC_TOKEN
+
+[triggers]
+crons = ["0 18 * * SUN"]
