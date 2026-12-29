@@ -1635,13 +1635,36 @@
     }
 
     /* ---------------- TAB 3: TWO-WAY INTERACTIVE AI INTERVIEW COACH ---------------- */
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+    function pickNaturalVoice(isEng) {
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const prefixes = isEng ? ['en-gb', 'en-us', 'en-au', 'en'] : ['zh-hk', 'yue'];
+      const bestKeywords = isEng
+        ? ['natural', 'enhanced', 'premium', 'google uk', 'serena', 'daniel', 'kate', 'ava', 'samantha']
+        : ['natural', 'enhanced', 'premium', 'google', 'sin-ji', 'sinji', 'tracy', 'wanlung', 'hiugaai'];
+      const pool = voices.filter(v => prefixes.some(p => (v.lang || '').toLowerCase().startsWith(p)));
+      const list = pool.length ? pool : voices;
+      for (const kw of bestKeywords) {
+        const hit = list.find(v => (v.name || '').toLowerCase().includes(kw));
+        if (hit) return hit;
+      }
+      return pool[0] || null;
+    }
     function speakText(text, lang) {
       try {
         if (!('speechSynthesis' in window)) { showToast('呢部裝置暫時唔支援語音朗讀'); return; }
         window.speechSynthesis.cancel();
+        const isEng = lang === 'English';
         const utt = new SpeechSynthesisUtterance(text);
-        utt.lang = lang === 'English' ? 'en-GB' : 'zh-HK';
-        utt.rate = lang === 'English' ? 0.94 : 0.98;
+        utt.lang = isEng ? 'en-GB' : 'zh-HK';
+        const bestVoice = pickNaturalVoice(isEng);
+        if (bestVoice) utt.voice = bestVoice;
+        utt.rate = isEng ? 0.82 : 0.85;
+        utt.pitch = 1.02;
         window.speechSynthesis.speak(utt);
       } catch (e) {}
     }
