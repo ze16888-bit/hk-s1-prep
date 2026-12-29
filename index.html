@@ -1654,18 +1654,42 @@
       }
       return pool[0] || null;
     }
+    let ttsUserRate = parseFloat(localStorage.getItem('hk_s1_tts_rate') || '0.78');
+    let ttsQueueTimer = null;
+    function setTtsRate(val) {
+      ttsUserRate = parseFloat(val) || 0.78;
+      localStorage.setItem('hk_s1_tts_rate', String(ttsUserRate));
+    }
     function speakText(text, lang) {
       try {
         if (!('speechSynthesis' in window)) { showToast('呢部裝置暫時唔支援語音朗讀'); return; }
         window.speechSynthesis.cancel();
+        if (ttsQueueTimer) { clearTimeout(ttsQueueTimer); ttsQueueTimer = null; }
         const isEng = lang === 'English';
-        const utt = new SpeechSynthesisUtterance(text);
-        utt.lang = isEng ? 'en-GB' : 'zh-HK';
         const bestVoice = pickNaturalVoice(isEng);
-        if (bestVoice) utt.voice = bestVoice;
-        utt.rate = isEng ? 0.82 : 0.85;
-        utt.pitch = 1.02;
-        window.speechSynthesis.speak(utt);
+        const sentences = String(text || '')
+          .split(/(?<=[。！？!?\.])\s*/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (!sentences.length) return;
+
+        let idx = 0;
+        const speakNext = () => {
+          if (idx >= sentences.length) return;
+          const utt = new SpeechSynthesisUtterance(sentences[idx]);
+          utt.lang = isEng ? 'en-GB' : 'zh-HK';
+          if (bestVoice) utt.voice = bestVoice;
+          utt.rate = ttsUserRate;
+          utt.pitch = 0.96;
+          utt.onend = () => {
+            idx++;
+            if (idx < sentences.length) {
+              ttsQueueTimer = setTimeout(speakNext, 240);
+            }
+          };
+          window.speechSynthesis.speak(utt);
+        };
+        speakNext();
       } catch (e) {}
     }
 
@@ -1857,6 +1881,11 @@
               </div>
               <div class="row">
                 <button id="int-speak-btn" class="btn btn-sm">🔊 朗讀問題</button>
+                <select id="int-rate-select" class="field" style="width:auto;min-height:44px;padding:6px 10px;font-size:14px;border-radius:10px" onchange="setTtsRate(this.value)" title="調整考官語速">
+                  <option value="0.68" ${ttsUserRate===0.68?'selected':''}>🐢 慢速 0.68x</option>
+                  <option value="0.78" ${ttsUserRate===0.78?'selected':''}>👌 適中 0.78x</option>
+                  <option value="0.90" ${ttsUserRate===0.90?'selected':''}>⚡ 正常 0.90x</option>
+                </select>
                 <button id="int-done-btn" class="btn btn-sm ${isDone ? 'b-success tint-success' : ''}" style="${isDone ? 'color:var(--success)' : ''}">${isDone ? '✓ 已練完' : '標記此題已練'}</button>
               </div>
             </div>
