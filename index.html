@@ -1950,23 +1950,57 @@
       });
 
       document.getElementById('int-mic-btn').onclick = () => {
+        const micBtn = document.getElementById('int-mic-btn');
+        const inp = document.getElementById('int-reply-input');
+        const setMicUI = (listening) => {
+          isListening = listening;
+          if (!micBtn) return;
+          if (listening) {
+            micBtn.classList.add('btn-error', 'pulse-mic');
+            micBtn.style.borderColor = 'var(--error)';
+            micBtn.textContent = '⏹ 正在聆聽...（撳此停止）';
+          } else {
+            micBtn.classList.remove('btn-error', 'pulse-mic');
+            micBtn.style.borderColor = 'var(--primary)';
+            micBtn.textContent = '🎤 按此語音回答';
+          }
+        };
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { showToast('此瀏覽器不支援語音輸入，請直接打字或用手機鍵盤語音咪！'); return; }
-        if (isListening && recognition) { recognition.stop(); isListening = false; renderInterview(); return; }
+        if (!SR) {
+          if (inp) { inp.focus(); inp.click(); }
+          showToast('已打開輸入框！請直接撳鍵盤右下角「🎤 麥克風」語音輸入');
+          return;
+        }
+        if (isListening && recognition) {
+          try { recognition.stop(); } catch (e) {}
+          setMicUI(false);
+          return;
+        }
         try {
+          playTone('ping');
+          setMicUI(true);
+          const baseVal = inp ? inp.value.trim() : '';
           recognition = new SR();
-          recognition.lang = item.lang === 'English' ? 'en-GB' : 'yue-Hant-HK';
-          recognition.interimResults = false;
-          recognition.onstart = () => { isListening = true; renderInterview(); };
+          recognition.lang = item.lang === 'English' ? 'en-GB' : 'zh-HK';
+          recognition.interimResults = true;
+          recognition.continuous = false;
           recognition.onresult = (ev) => {
-            const transcript = ev.results[0][0].transcript;
-            const inp = document.getElementById('int-reply-input');
-            if (inp) inp.value = (inp.value ? inp.value + ' ' : '') + transcript;
+            let liveText = '';
+            for (let i = 0; i < ev.results.length; i++) liveText += ev.results[i][0].transcript;
+            if (inp) inp.value = (baseVal ? baseVal + ' ' : '') + liveText;
           };
-          recognition.onerror = () => { isListening = false; showToast('聽唔清楚，請再試一次或改用打字'); renderInterview(); };
-          recognition.onend = () => { isListening = false; renderInterview(); };
+          recognition.onerror = (ev) => {
+            setMicUI(false);
+            if (ev && ev.error === 'not-allowed') showToast('請在瀏覽器網址列允許使用咪高峰權限');
+            else showToast('聽唔清楚，請再撳一次或改用鍵盤語音');
+          };
+          recognition.onend = () => { setMicUI(false); };
           recognition.start();
-        } catch (e) { isListening = false; showToast('無法啟動咪高峰，請改用鍵盤語音輸入'); }
+        } catch (e) {
+          setMicUI(false);
+          if (inp) inp.focus();
+          showToast('請改用鍵盤右下角「🎤 麥克風」語音輸入');
+        }
       };
 
       el.querySelectorAll('[data-irub]').forEach(cb => {
