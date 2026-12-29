@@ -165,7 +165,22 @@
     .dot-nav.ok { border-color: var(--success); background-color: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
     .dot-nav.bad { border-color: var(--error); background-color: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
     .dot-nav.cur { outline: 2px solid var(--primary); outline-offset: 1px; }
-  </style>
+  
+  /* iPad / iOS Safari 60fps 順暢度優化補丁 */
+  html, body {
+    -webkit-overflow-scrolling: touch;
+    background-attachment: scroll !important;
+  }
+  button, a, select, input, textarea, [onclick] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+</style>
 </head>
 <body>
   <div id="confetti-layer" class="confetti-layer"></div>
